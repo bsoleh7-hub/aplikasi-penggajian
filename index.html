@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b70">
+<title>Manajemen Usaha</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#1c2940}
+header{background:#123b70;color:white;padding:20px;font-size:20px;font-weight:bold}
+main{padding:18px;max-width:900px;margin:auto}
+h2{font-size:19px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:17px;border-radius:12px;box-shadow:0 2px 8px #00000010}
+.card small{color:#65738a}
+.card strong{display:block;font-size:21px;margin-top:9px}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}
+nav button{border:0;border-radius:10px;background:white;padding:16px 8px;color:#123b70;font-weight:bold;box-shadow:0 2px 6px #00000010}
+button:active{background:#dceaff}
+#content{background:white;padding:18px;margin-top:18px;border-radius:12px}
+input,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd3df;border-radius:8px}
+.action{background:#123b70;color:white;border:0;padding:12px;border-radius:8px;width:100%}
+@media(min-width:650px){nav{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>🏢 MANAJEMEN USAHA</header>
+<main>
+<h2>Dashboard</h2>
+<div class="cards">
+<div class="card"><small>Total Pegawai</small><strong>0</strong></div>
+<div class="card"><small>Total Penggajian</small><strong>Rp 0</strong></div>
+<div class="card"><small>Penjualan</small><strong>Rp 0</strong></div>
+<div class="card"><small>Pengeluaran</small><strong>Rp 0</strong></div>
+</div>
+<h2>Menu Utama</h2>
+<nav>
+<button onclick="menu('pegawai')">👥 Pegawai</button>
+<button onclick="menu('absensi')">📋 Absensi</button>
+<button onclick="menu('harian')">💰 Gaji Harian</button>
+<button onclick="menu('borongan')">📦 Gaji Borongan</button>
+<button onclick="menu('lembur')">⏱️ Lemburan</button>
+<button onclick="menu('penjualan')">🛒 Penjualan</button>
+<button onclick="menu('pengeluaran')">💸 Pengeluaran</button>
+<button onclick="menu('laporan')">📊 Laporan</button>
+</nav>
+<div id="content">
+<h2>Selamat Datang</h2>
+<p>Sistem manajemen usaha dan penggajian pegawai.</p>
+</div>
+</main>
+<script>
+function menu(n){
+let judul={
+pegawai:"Data Pegawai",
+absensi:"Absensi Pegawai",
+harian:"Penggajian Harian",
+borongan:"Penggajian Borongan",
+lembur:"Data Lemburan",
+penjualan:"Data Penjualan",
+pengeluaran:"Data Pengeluaran",
+laporan:"Laporan Bulanan"
+};
+document.getElementById("content").innerHTML=
+"<h2>"+judul[n]+"</h2><p>Modul "+judul[n]+" akan kita bangun pada tahap berikutnya.</p>";
+}
+</script>
+</body>
+</html>
