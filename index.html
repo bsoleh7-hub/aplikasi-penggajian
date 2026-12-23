@@ -26,6 +26,10 @@ input,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd3df;
 </style>
 </head>
 <body>
+
+<div id="appContent" style="display:none;">
+
+
 <header>🏢 MANAJEMEN USAHA</header>
 <main>
 <h2>Dashboard</h2>
@@ -51,6 +55,9 @@ input,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd3df;
 <p>Sistem manajemen usaha dan penggajian pegawai.</p>
 </div>
 </main>
+
+</div>
+
 <script>
 function menu(n){
 let judul={
@@ -71,6 +78,8 @@ document.getElementById("content").innerHTML=
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
   import { getAuth } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
   import { getFirestore } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
   const firebaseConfig = {
     GANTI_DENGAN_KONFIGURASI_FIREBASE_KAMU
@@ -90,7 +99,74 @@ const firebaseConfig = {
   const auth = getAuth(app);
   const db = getFirestore(app);
 
+document.getElementById("btnLogin").addEventListener("click", async () => {
+  const email = document.getElementById("emailLogin").value;
+  const password = document.getElementById("passwordLogin").value;
+  const pesan = document.getElementById("loginMessage");
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    pesan.textContent = "Login berhasil!";
+    pesan.style.color = "green";
+  } catch (error) {
+    pesan.textContent = "Login gagal: " + error.message;
+    pesan.style.color = "red";
+  }
+});
+
+onAuthStateChanged(auth, (user) => {
+  const login = document.getElementById("loginPage");
+  const dashboard = document.getElementById("appContent");
+
+  if (user) {
+    login.style.display = "none";
+    dashboard.style.display = "block";
+  } else {
+    login.style.display = "block";
+    dashboard.style.display = "none";
+  }
+});
+
+import {
+  signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+
+document.getElementById("btnLogin").addEventListener("click", async () => {
+  const email = document.getElementById("emailLogin").value;
+  const password = document.getElementById("passwordLogin").value;
+  const pesan = document.getElementById("loginMessage");
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+
+document.getElementById("loginPage").style.display = "none";
+document.getElementById("appContent").style.display = "block";
+
+pesan.textContent = "Login berhasil!";
+pesan.style.color = "green";
+
+    pesan.textContent = "Login berhasil!";
+    pesan.style.color = "green";
+  } catch (error) {
+    pesan.textContent = "Login gagal: " + error.message;
+    pesan.style.color = "red";
+  }
+});
+
+
   console.log("Firebase berhasil terhubung!");
 </script>
+
+
+<div id="loginPage" style="display:block;max-width:400px;margin:60px auto;padding:25px;background:white;border-radius:12px;color:#222;">
+  <h2>Login Aplikasi Penggajian</h2>
+  <input id="emailLogin" type="email" placeholder="Email" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+  <input id="passwordLogin" type="password" placeholder="Password" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+  <button id="btnLogin" style="width:100%;padding:12px;background:#1677ff;color:white;border:0;border-radius:8px;">Masuk</button>
+  <p id="loginMessage"></p>
+</div>
+
+
+
 </body>
 </html>
