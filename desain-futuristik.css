@@ -1,0 +1,120 @@
+/* FUTURISTIC UI - TUSUK SATE PENDEKAR JAYA */
+:root{
+ --blue:#123b70;--blue2:#1765b5;--bg:#edf3fa;--card:#fff;
+ --text:#172b45;--muted:#718198;--line:#dce6f2;
+ --green:#07966a;--red:#dc4545;
+}
+body{
+ background:radial-gradient(circle at 10% 0%,#dcecff 0,transparent 30%),
+ linear-gradient(145deg,#f3f7fc,#eaf1f9);
+ color:#172b45;
+}
+header{
+ background:linear-gradient(120deg,#071b35,#103f77,#087eae);
+ padding:25px 16px;position:relative;overflow:hidden;
+ box-shadow:0 8px 25px #102b5030;border-bottom:2px solid #36b9ec;
+}
+header:after{
+ content:"";position:absolute;width:180px;height:180px;
+ border:1px solid #ffffff25;border-radius:50%;right:-55px;top:-75px;
+ box-shadow:0 0 0 25px #ffffff08,0 0 0 50px #ffffff05;
+ pointer-events:none;
+}
+header h1{font-size:21px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 10px #0005}
+header p{color:#c9e7ff;letter-spacing:.5px}
+main{padding-top:20px}
+.card{
+ background:rgba(255,255,255,.96);border:1px solid #dce8f5;
+ border-radius:17px;padding:17px;margin-bottom:17px;
+ box-shadow:0 5px 20px #173b6310;transition:.2s;
+}
+.card h2{color:#123b70;font-weight:800;letter-spacing:.2px}
+#dashboardView .card:first-child{
+ background:linear-gradient(135deg,#102f58,#1763a3);
+ border:0;color:white;box-shadow:0 10px 25px #123b7030;
+}
+#dashboardView .card:first-child h2{color:white}
+.summary{gap:11px}
+.stat{
+ background:linear-gradient(145deg,#fff,#f3f8ff);
+ border:1px solid #dce8f5;border-radius:13px;padding:15px 12px;
+ box-shadow:0 3px 12px #123b700a;
+}
+#dashboardView .stat{background:#ffffff12;border:1px solid #ffffff30;color:white}
+#dashboardView .stat span{color:#d1e8ff}
+#dashboardView .stat b{color:white;font-size:19px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tabs button{
+ min-width:0;min-height:53px;border-radius:13px;
+ background:linear-gradient(135deg,#123b70,#2076bb);
+ box-shadow:0 4px 12px #123b7025;font-size:13px;letter-spacing:.2px;
+ transition:.2s;
+}
+.tabs button:hover{transform:translateY(-2px)}
+.tabs button.secondary{
+ background:#edf4fc;color:#174779;border:1px solid #d7e5f5;box-shadow:none;
+}
+.tabs button.active{
+ background:linear-gradient(135deg,#0755a4,#08a5d5);color:white;
+ border:1px solid #4bc9f2;outline:none;box-shadow:0 4px 15px #087fc044;
+}
+button,.btn{
+ border-radius:11px;padding:12px 16px;
+ background:linear-gradient(135deg,#123b70,#216bb0);
+ box-shadow:0 4px 10px #123b7020;transition:all .2s ease;font-size:13px;
+}
+button:active{transform:scale(.97)}
+button.green{background:linear-gradient(135deg,#087e58,#12b981)}
+button.danger{background:linear-gradient(135deg,#b52e39,#ed5555)}
+button.secondary{
+ background:#edf3fa;color:#174779;border:1px solid #d9e5f2;box-shadow:none;
+}
+input,select,textarea{
+ border:1px solid #d0deed;border-radius:11px;padding:12px;
+ background:#fafdff;transition:.2s;
+}
+input:focus,select:focus,textarea:focus{
+ outline:none;border-color:#168bd0;box-shadow:0 0 0 3px #168bd020;background:white;
+}
+.field label{color:#526782;font-size:12px;letter-spacing:.3px}
+.tablewrap{border-radius:12px;border:1px solid #e0e9f3}
+table{background:white}
+th{background:#eaf2fc;color:#174779;padding:13px 10px}
+td{padding:11px 9px}
+tbody tr:nth-child(even){background:#f8fbff}
+tbody tr:hover{background:#edf6ff}
+.pill{
+ background:#e1f4ff;color:#0873a9;border:1px solid #c5eaff;padding:7px 11px;
+}
+.notice{
+ background:#fff8e6;border:1px solid #f4df9d;border-radius:12px;
+ padding:13px;line-height:1.6;
+}
+.login{
+ margin-top:55px;padding:25px;border-radius:20px;
+ box-shadow:0 12px 35px #123b7020;border:1px solid #dce9f6;
+}
+.login h2{font-size:22px;margin-bottom:20px}
+.topbar,.actions{gap:9px}
+.right{gap:12px}
+.card{animation:fadeUp .35s ease both}
+@keyframes fadeUp{
+ from{opacity:0;transform:translateY(8px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:650px){
+ header{padding:23px 14px}
+ header h1{font-size:18px}
+ main{padding-left:10px;padding-right:10px}
+ .card{padding:14px;border-radius:15px}
+ .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{padding:13px 10px}
+ .stat b{font-size:16px}
+ .tabs button{min-height:55px;font-size:12px;padding:10px 7px}
+ .actions button{flex:1}
+ input,select,textarea{font-size:14px}
+}
+@media print{
+ body{background:#fff}
+ .card{animation:none}
+}
