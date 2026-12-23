@@ -1,156 +1,350 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123b70"><link rel="manifest" href="manifest.json">
-<title>Manajemen Usaha - Penggajian</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b70">
+<title>Manajemen Penggajian</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f5fa;color:#1c2940}
-header{background:#123b70;color:white;padding:16px;display:flex;justify-content:space-between;align-items:center;font-weight:bold}
-main{max-width:1200px;margin:auto;padding:16px}h2{font-size:19px}
-button{border:0;border-radius:8px;padding:11px 13px;font-weight:bold;cursor:pointer}
-.primary{background:#123b70;color:white}.secondary{background:#eaf0f8;color:#123b70}.danger{background:#b42318;color:white}
-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}nav button{background:white;color:#123b70;padding:15px 5px}
-.panel,.card,#loginPage{background:white;border-radius:12px;padding:16px;box-shadow:0 2px 8px #0001}
-#loginPage{max-width:420px;margin:50px auto;padding:24px}
-input,select{width:100%;padding:10px;border:1px solid #ccd3df;border-radius:8px;margin:5px 0 12px;font:inherit}
-label{font-size:13px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
-table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:8px;border-bottom:1px solid #e6eaf0;text-align:left;white-space:nowrap}
-th{background:#f6f8fb}.tablewrap{overflow:auto;margin-top:12px;max-width:100%}.hidden{display:none!important}
-.muted{color:#65738a;font-size:13px}.formbox{background:#f7f9fc;padding:14px;border-radius:10px;margin:12px 0}
-.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}.summary>div{background:#f7f9fc;border-radius:9px;padding:12px}.summary b{display:block;margin-top:6px}
-.small{font-size:11px;color:#65738a}.right{text-align:right}.totalrow{font-weight:bold;background:#f3f6fb}
-@media(min-width:700px){nav{grid-template-columns:repeat(4,1fr)}}@media(max-width:520px){.grid{grid-template-columns:1fr}main{padding:10px}}
-@media print{body{background:white}header,nav,.no-print,#loginPage{display:none!important}main{max-width:none;padding:0}.panel{box-shadow:none;padding:0}.print-area{display:block!important}.tablewrap{overflow:visible}.receipt{page-break-after:always}}
-</style></head><body>
-<div id="loginPage"><h2>Login Aplikasi Penggajian</h2>
-<label>Email</label><input id="emailLogin" type="email" autocomplete="username">
-<label>Password</label><input id="passwordLogin" type="password" autocomplete="current-password">
-<button id="btnLogin" class="primary" style="width:100%">Masuk</button><p id="loginMessage" class="muted"></p></div>
-<div id="appContent" class="hidden"><header>🏢 MANAJEMEN USAHA <button id="logoutButton" class="danger">Keluar</button></header>
-<main><h2>Dashboard</h2><div class="panel"><b>Total Pegawai: <span id="totalEmployees">0</span></b> &nbsp; | &nbsp; <b>Hadir hari ini: <span id="todayPresent">0</span></b></div>
-<nav><button data-page="employees">👥 Data Pegawai</button><button data-page="attendance">📋 Absensi</button><button data-page="daily">💰 Gaji Harian</button><button data-page="piecework">📦 Gaji Borongan</button><button data-page="overtime">⏱️ Lemburan</button><button data-page="sales">🛒 Penjualan</button><button data-page="expenses">💸 Pengeluaran</button><button data-page="reports">📊 Penggajian & Struk</button></nav>
-<section id="content" class="panel"><h2>Selamat Datang</h2><p class="muted">Mulai dari data pegawai, lalu catat absensi dan lemburan.</p></section></main></div>
+:root{--blue:#123b70;--blue2:#1d4f91;--bg:#f3f6fb;--card:#fff;--text:#172033;--muted:#68758a;--line:#e3e9f2;--green:#138a55;--red:#c43d3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
+header{background:linear-gradient(120deg,var(--blue),var(--blue2));color:#fff;padding:18px 16px}
+.wrap{max-width:1100px;margin:auto;padding:0 14px}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;font-size:13px;opacity:.85}
+main{max-width:1100px;margin:16px auto;padding:0 14px 40px}
+.topbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button,.btn{border:0;border-radius:9px;padding:11px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#e8eef7;color:var(--blue)}button.danger{background:#b83232}button.green{background:var(--green)}button:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #10264a08}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:var(--muted);font-weight:700}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd6e4;border-radius:8px;background:#fff;color:var(--text);font:inherit;min-width:0}
+input[type=checkbox]{width:auto}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button.active{background:var(--blue2);outline:2px solid #9db9df}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:850px;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:#f7f9fc;color:#536178;font-size:12px;white-space:nowrap}
+td input,td select{padding:8px;font-size:13px;min-width:85px}
+.employee{font-weight:700}.small{font-size:11px;color:var(--muted);display:block;margin-top:3px}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:#f7f9fc;border:1px solid var(--line);padding:12px;border-radius:10px}.stat span{font-size:11px;color:var(--muted);display:block}.stat b{font-size:17px;display:block;margin-top:5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.notice{padding:11px;border-radius:9px;background:#fff7df;color:#77580b;font-size:13px;margin-bottom:12px}
+.login{max-width:420px;margin:50px auto}
+.right{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{background:#eaf1fb;color:var(--blue);padding:5px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.receipt{max-width:600px;margin:auto}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}header h1{font-size:19px}.card{padding:13px}}
+@media print{body{background:#fff}.no-print,header,.topbar{display:none!important}main{margin:0;padding:0}.card{border:0;box-shadow:none}.receipt{max-width:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Manajemen Penggajian</h1><p>Penggajian harian, borongan, lemburan, potongan keterlambatan dan struk</p></div></header>
+<main>
+<section id="loginPanel" class="card login">
+<h2>Login Admin</h2>
+<div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Email admin"></div>
+<div class="field" style="margin-top:10px"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div>
+<div class="actions"><button id="loginBtn" class="green">Masuk</button></div>
+<p id="loginMsg" class="muted"></p>
+</section>
+
+<section id="appPanel" class="hidden">
+<div class="right card no-print">
+<div><b id="welcome">Admin</b><div class="muted" id="userEmail"></div></div>
+<button id="logoutBtn" class="secondary">Keluar</button>
+</div>
+<div class="topbar tabs no-print">
+<button class="active" data-tab="payrollView">Penggajian &amp; Struk</button>
+<button data-tab="employeeView" class="secondary">Data Pegawai</button>
+</div>
+
+<section id="payrollView">
+<div class="card no-print">
+<h2>Input Penggajian Harian</h2>
+<div class="notice">Semua pegawai aktif ditampilkan sekaligus. Isi kolom harian, borongan, dan lemburan, lalu tekan Simpan Semua. Jam masuk setelah pukul 07.30 dihitung terlambat. Potongan per kejadian: perempuan Rp6.000 dan laki-laki Rp7.000.</div>
+<div class="grid">
+<div class="field"><label>Tanggal kerja</label><input type="date" id="workDate"></div>
+<div class="field"><label>Periode struk</label><select id="period"><option value="1-15">Tanggal 1–15</option><option value="16-akhir">Tanggal 16–akhir bulan</option></select></div>
+<div class="field"><label>Tarif lembur per jam (Rp)</label><input id="overtimeRate" type="number" min="0" value="10000"></div>
+<div class="field"><label>Batas jam masuk</label><input id="startTime" type="time" value="07:30" disabled></div>
+</div>
+<div class="actions"><button id="loadDateBtn" class="secondary">Muat Data Tanggal Ini</button><button id="saveAllBtn" class="green">Simpan Semua Pegawai</button></div>
+<p class="muted">Batas masuk pukul 07.30. Potongan keterlambatan dikenakan satu kali untuk setiap hari terlambat: perempuan Rp6.000, laki-laki Rp7.000.</p>
+</div>
+
+<div class="card">
+<div class="right"><h2>Daftar Input Pegawai</h2><span class="pill" id="employeeCount">0 pegawai</span></div>
+<div class="tablewrap">
+<table><thead><tr>
+<th>Nama Pegawai</th><th>Status</th><th>Jam Masuk</th><th>Harian (Rp)</th><th>Jumlah Borongan</th><th>Tarif Borongan (Rp)</th><th>Lembur (jam)</th><th>Terlambat (menit)</th><th>Potongan Telat (Rp)</th><th>Total (Rp)</th>
+</tr></thead><tbody id="attendanceRows"><tr><td colspan="10">Memuat data pegawai...</td></tr></tbody></table>
+</div>
+</div>
+
+<div class="card">
+<h2>Rekap Penggajian &amp; Struk</h2>
+<div class="grid no-print">
+<div class="field"><label>Bulan</label><input type="month" id="reportMonth"></div>
+<div class="field"><label>Periode</label><select id="reportPeriod"><option value="1-15">Tanggal 1–15</option><option value="16-akhir">Tanggal 16–akhir bulan</option></select></div>
+</div>
+<div class="actions no-print"><button id="refreshReport" class="secondary">Tampilkan Rekap</button></div>
+<div class="summary" id="summary"></div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Nama</th><th>Harian</th><th>Borongan</th><th>Lemburan</th><th>Potongan</th><th>Total Bersih</th><th class="no-print">Struk</th></tr></thead><tbody id="reportRows"><tr><td colspan="7">Pilih periode lalu tampilkan rekap.</td></tr></tbody></table></div>
+</div>
+</section>
+
+<section id="employeeView" class="hidden">
+<div class="card">
+<h2>Tambah / Edit Pegawai</h2>
+<input type="hidden" id="editEmployeeId">
+<div class="grid">
+<div class="field"><label>Nama pegawai</label><input id="empName" placeholder="Nama lengkap"></div>
+<div class="field"><label>Jenis kelamin</label><select id="empGender"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+<div class="field"><label>Tarif harian (Rp)</label><input id="empDaily" type="number" min="0" value="0"></div>
+<div class="field"><label>Tarif borongan per satuan (Rp)</label><input id="empPieceRate" type="number" min="0" value="0"></div>
+<div class="field"><label>Satuan borongan</label><input id="empUnit" placeholder="contoh: ikat, batang, lusin"></div>
+</div>
+<div class="actions"><button id="saveEmployee" class="green">Simpan Pegawai</button><button id="cancelEdit" class="secondary">Batal</button></div>
+</div>
+<div class="card"><h2>Daftar Pegawai</h2><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Jenis Kelamin</th><th>Tarif Harian</th><th>Tarif Borongan</th><th>Satuan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="employeeRows"></tbody></table></div></div>
+</section>
+</section>
+</main>
+
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
-import{getFirestore,doc,getDoc,collection,addDoc,getDocs,updateDoc,deleteDoc,setDoc,serverTimestamp,writeBatch}from"https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyCEurNHW2V5eR2eFc8TmucwuqVk6i1IhB4",authDomain:"penggajian-usaha.firebaseapp.com",projectId:"penggajian-usaha",storageBucket:"penggajian-usaha.firebasestorage.app",messagingSenderId:"245329658443",appId:"1:245329658443:web:95f9fe14af45a7395703ce",measurementId:"G-69Q2ENN8X4"};
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
-let employees=[],attendances=[],overtimes=[];
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n||0));
-function msg(t,bad=false){$("loginMessage").textContent=t;$("loginMessage").style.color=bad?"#b42318":"#123b70"}
-$("btnLogin").onclick=async()=>{const email=$("emailLogin").value.trim(),password=$("passwordLogin").value;if(!email||!password)return msg("Email dan password wajib diisi.",true);$("btnLogin").disabled=true;try{await signInWithEmailAndPassword(auth,email,password)}catch(e){msg("Login gagal: "+e.message,true);$("btnLogin").disabled=false}};
-$("logoutButton").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,async user=>{$("btnLogin").disabled=false;if(!user){$("loginPage").classList.remove("hidden");$("appContent").classList.add("hidden");return}
-$("loginPage").classList.remove("hidden");$("appContent").classList.add("hidden");msg("Memeriksa hak akses...");
-try{const u=await getDoc(doc(db,"users",user.uid));if(!u.exists()||u.data().role!=="admin"){await signOut(auth);msg("Akses ditolak: akun bukan admin.",true);return}
-$("loginPage").classList.add("hidden");$("appContent").classList.remove("hidden");await loadEmployees();await loadAttendance();await loadOvertimes();updateCounts()
-}catch(e){await signOut(auth);msg("Gagal memeriksa profil admin / database.",true);console.error(e)}});
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>openPage(b.dataset.page));
-async function loadEmployees(){const s=await getDocs(collection(db,"employees"));employees=s.docs.map(x=>({id:x.id,...x.data()}));$("totalEmployees").textContent=employees.length}
-async function loadAttendance(){const s=await getDocs(collection(db,"attendance"));attendances=s.docs.map(x=>({id:x.id,...x.data()}))}
-async function loadOvertimes(){const s=await getDocs(collection(db,"overtime"));overtimes=s.docs.map(x=>({id:x.id,...x.data()}))}
-function updateCounts(){$("todayPresent").textContent=attendances.filter(x=>x.date===today()&&(x.status==="Hadir"||x.status==="Terlambat")).length}
-function openPage(p){if(p==="employees")return renderEmployees();if(p==="attendance")return renderAttendance();if(p==="overtime")return renderOvertime();if(p==="reports")return renderPayroll();if(p==="daily"||p==="piecework")return renderPayroll(p);const names={sales:"Penjualan",expenses:"Pengeluaran"};$("content").innerHTML=`<h2>${names[p]||"Modul"}</h2><p class="muted">Modul ini belum diaktifkan.</p>`}
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
-/* DATA PEGAWAI */
-function renderEmployees(){$("content").innerHTML=`<h2>Data Pegawai</h2><p class="muted">Tarif harian, borongan, dan lemburan dapat diatur per pegawai.</p><button class="primary" id="newEmp">+ Tambah Pegawai</button><input id="searchEmp" placeholder="Cari nama / jabatan / HP"><div id="empForm"></div><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>Gaji/hari</th><th>Tarif borongan</th><th>Tarif lembur/jam</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="empRows"></tbody></table></div>`;$("newEmp").onclick=()=>employeeForm();$("searchEmp").oninput=drawEmployees;drawEmployees()}
-function drawEmployees(){const q=($("searchEmp")?.value||"").toLowerCase(),list=employees.filter(e=>[e.name,e.position,e.phone].join(" ").toLowerCase().includes(q));$("empRows").innerHTML=list.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.position||"-")}</td><td>${money(e.dailyRate)}</td><td>${money(e.pieceworkRate)}/${esc(e.pieceworkUnit||"unit")}</td><td>${money(e.overtimeRate||0)}</td><td>${esc(e.status||"Aktif")}</td><td><button class="secondary" data-e="${e.id}">Edit</button> <button class="danger" data-d="${e.id}">Hapus</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada pegawai.</td></tr>';document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>employeeForm(employees.find(e=>e.id===b.dataset.e)));document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>deleteEmployee(b.dataset.d))}
-function employeeForm(e={}){$("empForm").innerHTML=`<div class="formbox"><h3>${e.id?"Edit":"Tambah"} Pegawai</h3><form id="ef"><div class="grid">
-<div><label>Nama *</label><input name="name" required value="${esc(e.name||"")}"></div><div><label>Nomor HP</label><input name="phone" value="${esc(e.phone||"")}"></div>
-<div><label>Jabatan / Pekerjaan</label><input name="position" value="${esc(e.position||"")}"></div><div><label>Alamat</label><input name="address" value="${esc(e.address||"")}"></div>
-<div><label>Upah harian (Rp) *</label><input name="dailyRate" type="number" min="0" required value="${Number(e.dailyRate||0)}"></div><div><label>Tarif borongan per unit (Rp) *</label><input name="pieceworkRate" type="number" min="0" required value="${Number(e.pieceworkRate||0)}"></div>
-<div><label>Satuan borongan</label><input name="pieceworkUnit" value="${esc(e.pieceworkUnit||"unit")}"></div><div><label>Tarif lemburan per jam (Rp)</label><input name="overtimeRate" type="number" min="0" value="${Number(e.overtimeRate||0)}"></div><div><label>Status</label><select name="status"><option ${e.status!=="Nonaktif"?"selected":""}>Aktif</option><option ${e.status==="Nonaktif"?"selected":""}>Nonaktif</option></select></div></div>
-<div class="actions"><button class="primary">Simpan</button><button type="button" class="secondary" id="cancelEmp">Batal</button></div></form></div>`;$("cancelEmp").onclick=()=>$("empForm").innerHTML="";
-$("ef").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target),data={name:f.get("name").trim(),phone:f.get("phone").trim(),position:f.get("position").trim(),address:f.get("address").trim(),dailyRate:Number(f.get("dailyRate")),pieceworkRate:Number(f.get("pieceworkRate")),pieceworkUnit:f.get("pieceworkUnit").trim()||"unit",overtimeRate:Number(f.get("overtimeRate")||0),status:f.get("status"),updatedAt:serverTimestamp()};try{if(e.id)await updateDoc(doc(db,"employees",e.id),data);else await addDoc(collection(db,"employees"),{...data,createdAt:serverTimestamp()});await loadEmployees();renderEmployees();alert("Data pegawai tersimpan.")}catch(err){console.error(err);alert("Gagal menyimpan data. Periksa koneksi/Rules.")}}}
-async function deleteEmployee(id){const e=employees.find(x=>x.id===id);if(!e||!confirm("Hapus "+e.name+"?"))return;try{await deleteDoc(doc(db,"employees",id));await loadEmployees();renderEmployees()}catch(err){alert("Gagal menghapus pegawai.")}}
+const firebaseConfig = {
+  apiKey: "AIzaSyCEurNHW2V5eR2eFc8TmucwuqVk6i1IhB4",
+  authDomain: "penggajian-usaha.firebaseapp.com",
+  projectId: "penggajian-usaha",
+  storageBucket: "penggajian-usaha.firebasestorage.app",
+  messagingSenderId: "245329658443",
+  appId: "1:245329658443:web:95f9fe14af45a7395703ce",
+  measurementId: "G-69Q2ENN8X4"
+};
 
-/* ABSENSI MASSAL */
-let attendanceDeadline="08:00";
-function minutesOf(t){if(!t||!/^\d{2}:\d{2}$/.test(t))return null;const [h,m]=t.split(":").map(Number);return h*60+m}
-function lateness(checkIn){const a=minutesOf(checkIn),b=minutesOf(attendanceDeadline);return a===null||b===null?0:Math.max(0,a-b)}
-async function renderAttendance(){
- $("content").innerHTML=`<h2>Absensi Harian Massal</h2><p class="muted">Semua pegawai aktif tampil sekaligus. Isi satu halaman lalu simpan semua.</p>
- <div class="formbox"><div class="grid"><div><label>Tanggal absensi</label><input id="attDate" type="date" value="${today()}"></div><div><label>Batas jam masuk normal</label><input id="attDeadline" type="time" value="${attendanceDeadline}"></div></div><p class="muted">Keterlambatan dihitung dalam menit. Potongan uang keterlambatan belum diterapkan otomatis; nominal potongan bisa diatur pada struk jika diperlukan.</p></div>
- <div class="actions"><button class="primary" id="saveAllAtt">Simpan Semua Absensi</button><button class="secondary" id="reloadAtt">Muat Ulang</button></div><div id="attSummary" class="muted" style="margin:10px 0"></div>
- <div class="tablewrap"><table><thead><tr><th>Nama Pegawai</th><th>Status</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Menit Terlambat</th><th>Jumlah Borongan (${esc("unit")})</th><th>Keterangan</th></tr></thead><tbody id="attRows"></tbody></table></div>
- <h3>Riwayat Absensi Tanggal Dipilih</h3><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Terlambat</th><th>Borongan</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="attHistory"></tbody></table></div>`;
- $("attDate").onchange=()=>loadAttendance().then(drawAttendanceRows);$("attDeadline").onchange=()=>{attendanceDeadline=$("attDeadline").value||"08:00";drawAttendanceRows()};$("reloadAtt").onclick=async()=>{await loadAttendance();drawAttendanceRows()};$("saveAllAtt").onclick=saveAllAttendance;await loadAttendance();drawAttendanceRows();
-}
-function drawAttendanceRows(){
- const date=$("attDate").value,active=employees.filter(e=>e.status!=="Nonaktif"),existing=new Map(attendances.filter(a=>a.date===date).map(a=>[a.employeeId,a]));
- $("attRows").innerHTML=active.map(e=>{const a=existing.get(e.id)||{},status=a.status||"Hadir",checkIn=a.checkIn||"",late=lateness(checkIn);return `<tr data-emp="${e.id}"><td><b>${esc(e.name)}</b><br><span class="muted">${esc(e.position||"")}</span></td><td><select class="att-status">${["Hadir","Terlambat","Izin","Sakit","Alpa"].map(v=>`<option ${status===v?"selected":""}>${v}</option>`).join("")}</select></td><td><input class="att-in" type="time" value="${esc(checkIn)}"></td><td><input class="att-out" type="time" value="${esc(a.checkOut||"")}"></td><td class="late-cell">${late?`<b style="color:#b42318">${late} menit</b>`:"0 menit"}</td><td><input class="att-qty" type="number" min="0" step="0.01" placeholder="${esc(e.pieceworkUnit||"unit")}" value="${Number(a.pieceworkQty||0)}"><span class="muted">${esc(e.pieceworkUnit||"unit")}</span></td><td><input class="att-notes" placeholder="Keterangan" value="${esc(a.notes||"")}"></td></tr>`}).join("")||'<tr><td colspan="7">Belum ada pegawai aktif.</td></tr>';
- document.querySelectorAll("#attRows tr[data-emp]").forEach(tr=>tr.querySelector(".att-in").onchange=()=>{const m=lateness(tr.querySelector(".att-in").value);tr.querySelector(".late-cell").innerHTML=m?`<b style="color:#b42318">${m} menit</b>`:"0 menit"});
- $("attSummary").textContent=`${active.length} pegawai aktif ditampilkan. ${existing.size} sudah memiliki catatan pada tanggal ini.`;
- $("attHistory").innerHTML=attendances.filter(a=>a.date===date).sort((a,b)=>(a.employeeName||"").localeCompare(b.employeeName||"")).map(a=>`<tr><td>${esc(a.employeeName)}</td><td>${esc(a.status)}</td><td>${esc(a.checkIn||"-")}</td><td>${esc(a.checkOut||"-")}</td><td>${Number(a.lateMinutes||0)} menit</td><td>${Number(a.pieceworkQty||0)}</td><td>${esc(a.notes||"-")}</td><td><button class="danger" data-del-att="${a.id}">Hapus</button></td></tr>`).join("")||'<tr><td colspan="8">Belum ada riwayat untuk tanggal ini.</td></tr>';
- document.querySelectorAll("[data-del-att]").forEach(b=>b.onclick=()=>deleteAttendance(b.dataset.delAtt));
-}
-async function saveAllAttendance(){
- const date=$("attDate").value,rows=[...document.querySelectorAll("#attRows tr[data-emp]")];if(!date)return alert("Pilih tanggal absensi.");if(!rows.length)return alert("Belum ada pegawai aktif.");if(rows.length>490)return alert("Maksimal 490 pegawai per sekali simpan.");
- const btn=$("saveAllAtt");btn.disabled=true;btn.textContent="Menyimpan...";
- try{const batch=writeBatch(db);rows.forEach(tr=>{const employeeId=tr.dataset.emp,emp=employees.find(e=>e.id===employeeId),status=tr.querySelector(".att-status").value,checkIn=tr.querySelector(".att-in").value,checkOut=tr.querySelector(".att-out").value,lateMinutes=(status==="Hadir"||status==="Terlambat")?lateness(checkIn):0,finalStatus=(status==="Hadir"&&lateMinutes>0)?"Terlambat":status,id=employeeId+"_"+date,old=attendances.find(a=>a.id===id),data={date,employeeId,employeeName:emp.name,status:finalStatus,checkIn,checkOut,lateMinutes,pieceworkQty:Number(tr.querySelector(".att-qty").value||0),notes:tr.querySelector(".att-notes").value.trim(),updatedAt:serverTimestamp()};if(!old)data.createdAt=serverTimestamp();batch.set(doc(db,"attendance",id),data,{merge:true})});await batch.commit();await loadAttendance();updateCounts();drawAttendanceRows();alert("Absensi semua pegawai berhasil disimpan.")}
- catch(err){console.error(err);alert("Gagal menyimpan absensi. Periksa koneksi dan Firestore Rules.")}
- finally{btn.disabled=false;btn.textContent="Simpan Semua Absensi"}
-}
-async function deleteAttendance(id){if(!confirm("Hapus catatan absensi ini?"))return;try{await deleteDoc(doc(db,"attendance",id));await loadAttendance();updateCounts();drawAttendanceRows()}catch(e){alert("Gagal menghapus absensi.")}}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const rupiah = n => "Rp" + (Number(n)||0).toLocaleString("id-ID");
+const today = new Date();
+const dateISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+$("workDate").value = dateISO(today);
+$("reportMonth").value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}`;
+let employees = [], attendanceCache = [], currentUser = null, activeTab = "payrollView";
+let unsubEmployees = null, unsubAttendance = null;
+let rowValues = {};
 
-/* INPUT LEMBUR */
-async function renderOvertime(){
- $("content").innerHTML=`<h2>Input Lemburan</h2><p class="muted">Masukkan jam lembur setiap pegawai. Nilai uang dihitung dari tarif lembur per jam di Data Pegawai.</p>
- <div class="formbox"><form id="otForm"><div class="grid"><div><label>Tanggal</label><input name="date" type="date" required value="${today()}"></div><div><label>Pegawai</label><select name="employeeId" required>${employees.filter(e=>e.status!=="Nonaktif").map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}</select></div><div><label>Jumlah jam lembur</label><input name="hours" type="number" min="0.25" step="0.25" required></div><div><label>Keterangan</label><input name="notes" placeholder="Contoh: lembur produksi"></div></div><button class="primary">Simpan Lemburan</button></form></div>
- <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Jam</th><th>Tarif/jam</th><th>Total</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="otRows"></tbody></table></div>`;
- $("otForm").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target),emp=employees.find(e=>e.id===f.get("employeeId"));try{await addDoc(collection(db,"overtime"),{date:f.get("date"),employeeId:emp.id,employeeName:emp.name,hours:Number(f.get("hours")),rate:Number(emp.overtimeRate||0),amount:Number(f.get("hours"))*Number(emp.overtimeRate||0),notes:f.get("notes").trim(),createdAt:serverTimestamp()});await loadOvertimes();renderOvertime();alert("Data lemburan tersimpan.")}catch(e){console.error(e);alert("Gagal menyimpan lemburan. Periksa Firestore Rules.")}};
- drawOvertimeRows();
+function msg(el, text, isError=false){ $(el).textContent=text; $(el).style.color=isError?"#b83232":"#138a55"; }
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function getPeriod(date, period){
+ const day=Number(date.slice(8,10));
+ return period==="1-15" ? day>=1&&day<=15 : day>=16;
 }
-function drawOvertimeRows(){const el=$("otRows");if(!el)return;el.innerHTML=overtimes.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(o=>`<tr><td>${esc(o.date)}</td><td>${esc(o.employeeName)}</td><td>${Number(o.hours)} jam</td><td>${money(o.rate)}</td><td><b>${money(o.amount)}</b></td><td>${esc(o.notes||"-")}</td><td><button class="danger" data-del-ot="${o.id}">Hapus</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada data lemburan.</td></tr>';document.querySelectorAll("[data-del-ot]").forEach(b=>b.onclick=async()=>{if(!confirm("Hapus data lemburan?"))return;try{await deleteDoc(doc(db,"overtime",b.dataset.delOt));await loadOvertimes();drawOvertimeRows()}catch(e){alert("Gagal menghapus lemburan.")}})}
-
-/* PENGGAJIAN DUA PERIODE DAN STRUK TERPISAH */
-const monthNames=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-function periodDates(year,month,period){const last=new Date(year,month,0).getDate(),start=period===1?1:16,end=period===1?15:last;return{start,end,last}}
-function dateKey(y,m,d){return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`}
-function getPayrollRows(year,month,period){
- const {start,end}=periodDates(year,month,period),rows=employees.filter(e=>e.status!=="Nonaktif").map(e=>({employee:e,days:{},daily:0,piecework:0,overtime:0,lateMinutes:0,attendanceDays:0}));
- for(const r of rows){for(let d=start;d<=end;d++){const key=dateKey(year,month,d),a=attendances.find(x=>x.employeeId===r.employee.id&&x.date===key),ot=overtimes.filter(x=>x.employeeId===r.employee.id&&x.date===key);let daily=0,piece=0,over=ot.reduce((s,x)=>s+Number(x.amount??Number(x.hours||0)*Number(x.rate||0)),0);if(a&&(a.status==="Hadir"||a.status==="Terlambat")){daily=Number(r.employee.dailyRate||0);piece=Number(a.pieceworkQty||0)*Number(r.employee.pieceworkRate||0);r.attendanceDays++;r.lateMinutes+=Number(a.lateMinutes||0)}r.days[d]={daily,piece,over,total:daily+piece+over,attendance:a};r.daily+=daily;r.piecework+=piece;r.overtime+=over}}
- return rows.map(r=>({...r,total:r.daily+r.piecework+r.overtime}));
+function periodLabel(month,period){return `${month} (${period==="1-15"?"Tanggal 1–15":"Tanggal 16–akhir bulan"})`;}
+function attendanceDocId(date, employeeId){return `${date}_${employeeId}`;}
+function lateMinutesFromTime(t){
+ if(!t) return 0;
+ const [h,m]=t.split(":").map(Number);
+ return Math.max(0,(h*60+m)-(7*60+30));
 }
-function renderPayroll(focus="reports"){
- const now=new Date(),year=now.getFullYear(),month=now.getMonth()+1;
- $("content").innerHTML=`<h2>${focus==="daily"?"Rekap Gaji Harian":focus==="piecework"?"Rekap Gaji Borongan":"Penggajian Bulanan & Struk"}</h2>
- <p class="muted">Periode pembayaran dipisah menjadi tanggal 1–15 dan tanggal 16–akhir bulan. Nominal harian, borongan, dan lemburan dijumlah otomatis berdasarkan absensi dan input lemburan.</p>
- <div class="formbox no-print"><div class="grid"><div><label>Bulan</label><select id="payMonth">${monthNames.map((n,i)=>`<option value="${i+1}" ${i+1===month?"selected":""}>${n}</option>`).join("")}</select></div><div><label>Tahun</label><input id="payYear" type="number" min="2020" max="2100" value="${year}"></div><div><label>Periode pembayaran</label><select id="payPeriod"><option value="1">Tanggal 1–15</option><option value="2">Tanggal 16–akhir bulan</option></select></div></div><button class="primary" id="showPayroll">Tampilkan Rekap</button> <button class="secondary" id="printPayroll">Cetak Rekap</button></div>
- <div id="payOutput"></div>`;
- $("showPayroll").onclick=drawPayroll;$("printPayroll").onclick=()=>{drawPayroll();setTimeout(()=>window.print(),100)};drawPayroll();
+function lateDeductionFor(employee, jamMasuk){
+ return lateMinutesFromTime(jamMasuk)>0
+   ? (employee.gender==="Perempuan" ? 6000 : 7000)
+   : 0;
 }
-function drawPayroll(){
- const y=Number($("payYear").value),m=Number($("payMonth").value),p=Number($("payPeriod").value);if(!Number.isInteger(y)||y<2020||y>2100||!m||m>12)return alert("Bulan atau tahun tidak valid.");
- const {start,end}=periodDates(y,m,p),rows=getPayrollRows(y,m,p),total=rows.reduce((s,r)=>s+r.total,0),daily=rows.reduce((s,r)=>s+r.daily,0),piece=rows.reduce((s,r)=>s+r.piecework,0),ot=rows.reduce((s,r)=>s+r.overtime,0);
- let out=`<div class="print-area"><h2 style="text-align:center;margin-bottom:4px">REKAP GAJI PEGAWAI</h2><h3 style="text-align:center;margin-top:0">${monthNames[m-1].toUpperCase()} ${y} — PERIODE ${p===1?"1–15":"16–"+end}</h3>
- <div class="summary"><div>Gaji harian<b>${money(daily)}</b></div><div>Borongan<b>${money(piece)}</b></div><div>Lemburan<b>${money(ot)}</b></div><div>Total penggajian<b>${money(total)}</b></div></div>
- <p class="muted">Tabel berisi nama pegawai ke bawah dan tanggal ke samping. Angka per tanggal adalah total harian + borongan + lemburan.</p><div class="tablewrap"><table><thead><tr><th>Nama Pegawai</th>${Array.from({length:end-start+1},(_,i)=>`<th>${start+i}</th>`).join("")}<th>Total Harian</th><th>Total Borongan</th><th>Total Lemburan</th><th>Total Gaji</th><th>Hari Hadir</th></tr></thead><tbody>`;
- for(const r of rows){out+=`<tr><td><b>${esc(r.employee.name)}</b></td>${Array.from({length:end-start+1},(_,i)=>{const v=r.days[start+i].total;return `<td class="right">${v?money(v):"-"}</td>`}).join("")}<td>${money(r.daily)}</td><td>${money(r.piecework)}</td><td>${money(r.overtime)}</td><td><b>${money(r.total)}</b></td><td>${r.attendanceDays}</td></tr>`}
- out+=`<tr class="totalrow"><td>TOTAL</td>${Array.from({length:end-start+1},(_,i)=>`<td>-</td>`).join("")}<td>${money(daily)}</td><td>${money(piece)}</td><td>${money(ot)}</td><td>${money(total)}</td><td>-</td></tr></tbody></table></div>
- <div class="no-print" style="margin-top:14px"><h3>Struk Gaji Per Pegawai</h3><p class="muted">Tekan tombol struk untuk membuka dan mencetak slip masing-masing pegawai. Setiap slip hanya untuk periode yang sedang dipilih.</p><div class="tablewrap"><table><thead><tr><th>Nama Pegawai</th><th>Harian</th><th>Borongan</th><th>Lemburan</th><th>Total Gaji</th><th>Struk</th></tr></thead><tbody>`;
- for(const r of rows)out+=`<tr><td>${esc(r.employee.name)}</td><td>${money(r.daily)}</td><td>${money(r.piecework)}</td><td>${money(r.overtime)}</td><td><b>${money(r.total)}</b></td><td><button class="primary" data-slip="${r.employee.id}">Lihat / Cetak</button></td></tr>`;
- out+=`</tbody></table></div></div></div>`;
- $("payOutput").innerHTML=out;
- document.querySelectorAll("[data-slip]").forEach(b=>b.onclick=()=>printSlip(rows.find(r=>r.employee.id===b.dataset.slip),y,m,p,start,end));
+function getRowData(id){
+ const tr=document.querySelector(`[data-employee="${CSS.escape(id)}"]`);
+ if(!tr) return null;
+ const val=name=>tr.querySelector(`[data-field="${name}"]`)?.value ?? "";
+ const employee=employees.find(e=>e.id===id);
+ const status=val("status"), jamMasuk=val("jamMasuk");
+ const lateMinutes=lateMinutesFromTime(jamMasuk);
+ const overtimeHours=Math.max(0,Number(val("overtimeHours"))||0);
+ const overtimeRate=Math.max(0,Number($("overtimeRate").value)||0);
+ const lateDeduction=lateDeductionFor(employee,jamMasuk);
+ const daily=(status==="Hadir"||status==="Terlambat")?Number(employee.dailyRate||0):0;
+ const qty=Math.max(0,Number(val("pieceworkQty"))||0);
+ const pieceRate=Math.max(0,Number(employee.pieceworkRate||0));
+ const overtimeTotal=overtimeHours*overtimeRate;
+ const pieceTotal=qty*pieceRate;
+ const total=daily+pieceTotal+overtimeTotal-lateDeduction;
+ return {employeeId:id,nama:employee.nama,tanggal:$("workDate").value,status,jamMasuk,jamPulang:val("jamPulang"),
+ dailyAmount:daily,pieceworkQty:qty,pieceworkRate:pieceRate,pieceworkTotal:pieceTotal,
+ overtimeHours,overtimeRate,overtimeTotal,lateMinutes,lateDeduction,total:Math.max(0,total),
+ catatan:val("catatan"),updatedAt:serverTimestamp()};
 }
-function printSlip(r,y,m,p,start,end){
- if(!r)return;const e=r.employee;
- let detail="";for(let d=start;d<=end;d++){const x=r.days[d],a=x.attendance;if(x.total||a)detail+=`<tr><td>${String(d).padStart(2,"0")} ${monthNames[m-1]}</td><td>${a?esc(a.status):"-"}</td><td>${x.daily?money(x.daily):"-"}</td><td>${x.piece?money(x.piece):"-"}</td><td>${x.over?money(x.over):"-"}</td><td>${x.total?money(x.total):"-"}</td></tr>`}
- const html=`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Struk Gaji ${esc(e.name)}</title><style>body{font-family:Arial;color:#17243a;padding:24px}h2,h3{text-align:center;margin:5px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:12px}th,td{border:1px solid #ccd3df;padding:8px;text-align:left}th{background:#f1f4f8}.total{font-size:18px;font-weight:bold;background:#eef3fa;padding:14px;margin-top:16px}.muted{color:#667085;font-size:12px}.sign{display:flex;justify-content:space-between;margin-top:55px}.sign div{width:40%;text-align:center}@media print{button{display:none}}</style></head><body>
- <h2>STRUK GAJI PEGAWAI</h2><h3>${monthNames[m-1].toUpperCase()} ${y}</h3><h3>PERIODE ${p===1?"1–15":"16–"+end}</h3><hr>
- <p><b>Nama:</b> ${esc(e.name)}<br><b>Jabatan:</b> ${esc(e.position||"-")}<br><b>Periode:</b> ${start} s.d. ${end} ${monthNames[m-1]} ${y}<br><b>Jumlah hari hadir:</b> ${r.attendanceDays} hari<br><b>Total keterlambatan:</b> ${r.lateMinutes} menit</p>
- <table><thead><tr><th>Tanggal</th><th>Status</th><th>Gaji Harian</th><th>Borongan</th><th>Lemburan</th><th>Total Harian</th></tr></thead><tbody>${detail||'<tr><td colspan="6">Belum ada transaksi pada periode ini.</td></tr>'}</tbody></table>
- <table><tbody><tr><th>Total Gaji Harian</th><td>${money(r.daily)}</td></tr><tr><th>Total Borongan</th><td>${money(r.piecework)}</td></tr><tr><th>Total Lemburan</th><td>${money(r.overtime)}</td></tr></tbody></table>
- <div class="total">TOTAL GAJI DITERIMA: ${money(r.total)}</div>
- <div class="sign"><div>Diserahkan oleh,<br><br><br>(________________)</div><div>Diterima oleh,<br><br><br>(${esc(e.name)})</div></div><p class="muted">Dicetak dari aplikasi Manajemen Usaha.</p><script>window.onload=()=>window.print()<\/script></body></html>`;
- const w=window.open("","_blank");if(!w){alert("Izinkan pop-up browser untuk mencetak struk.");return}w.document.open();w.document.write(html);w.document.close();
+function renderAttendanceRows(){
+ const tbody=$("attendanceRows");
+ const active=employees.filter(e=>e.active!==false);
+ $("employeeCount").textContent=`${active.length} pegawai`;
+ if(!active.length){tbody.innerHTML='<tr><td colspan="10">Belum ada pegawai aktif. Tambahkan di menu Data Pegawai.</td></tr>';return;}
+ const date=$("workDate").value;
+ tbody.innerHTML=active.map(e=>{
+  const old=attendanceCache.find(a=>a.employeeId===e.id&&a.tanggal===date)||{};
+  const status=old.status||"Hadir", time=old.jamMasuk||"08:00";
+  const qty=old.pieceworkQty??old.jumlah??0, overtime=old.overtimeHours??0;
+  const late=lateMinutesFromTime(time), deduction=old.lateDeduction??lateDeductionFor(e,time);
+  const total=(status==="Hadir"||status==="Terlambat"?Number(e.dailyRate||0):0)+Number(qty)*Number(e.pieceworkRate||0)+Number(overtime)*Number($("overtimeRate").value||0)-Number(deduction);
+  return `<tr data-employee="${escapeHtml(e.id)}">
+  <td><span class="employee">${escapeHtml(e.nama)}</span><span class="small">Harian ${rupiah(e.dailyRate)} · Borongan ${rupiah(e.pieceworkRate)}/${escapeHtml(e.pieceworkUnit||"unit")}</span></td>
+  <td><select data-field="status"><option ${status==="Hadir"?"selected":""}>Hadir</option><option ${status==="Terlambat"?"selected":""}>Terlambat</option><option ${status==="Izin"?"selected":""}>Izin</option><option ${status==="Sakit"?"selected":""}>Sakit</option><option ${status==="Alpa"?"selected":""}>Alpa</option></select></td>
+  <td><input data-field="jamMasuk" type="time" value="${escapeHtml(time)}"></td>
+  <td>${rupiah((status==="Hadir"||status==="Terlambat")?e.dailyRate:0)}</td>
+  <td><input data-field="pieceworkQty" type="number" min="0" step="any" value="${escapeHtml(qty)}"></td>
+  <td>${rupiah(e.pieceworkRate||0)}</td>
+  <td><input data-field="overtimeHours" type="number" min="0" step=".5" value="${escapeHtml(overtime)}"></td>
+  <td><b class="lateDisplay">${late}</b></td>
+  <td><b class="deductDisplay">${rupiah(deduction)}</b></td>
+  <td><b class="totalDisplay">${rupiah(Math.max(0,total))}</b></td>
+  </tr>`;
+ }).join("");
+ tbody.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",updateRowDisplays));
 }
+function updateRowDisplays(){
+ document.querySelectorAll("#attendanceRows tr[data-employee]").forEach(tr=>{
+  const id=tr.dataset.employee, e=employees.find(x=>x.id===id); if(!e)return;
+  const val=n=>tr.querySelector(`[data-field="${n}"]`)?.value||"";
+  const status=val("status"), late=lateMinutesFromTime(val("jamMasuk"));
+  const ded=lateDeductionFor(e,val("jamMasuk"));
+  const daily=(status==="Hadir"||status==="Terlambat")?Number(e.dailyRate||0):0;
+  const piece=(Number(val("pieceworkQty"))||0)*Number(e.pieceworkRate||0);
+  const ot=(Number(val("overtimeHours"))||0)*(Number($("overtimeRate").value)||0);
+  tr.querySelector(".lateDisplay").textContent=late;
+  tr.querySelector(".deductDisplay").textContent=rupiah(ded);
+  tr.querySelector(".totalDisplay").textContent=rupiah(Math.max(0,daily+piece+ot-ded));
+ });
+}
+async function loadEmployees(){
+ if(unsubEmployees)unsubEmployees();
+ unsubEmployees=onSnapshot(collection(db,"employees"),snap=>{
+  employees=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderAttendanceRows();renderEmployeeTable();
+ },err=>alert("Gagal membaca pegawai: "+err.message));
+}
+async function loadAttendance(){
+ const date=$("workDate").value;
+ try{
+  const snap=await getDocs(query(collection(db,"attendance"),where("tanggal","==",date)));
+  attendanceCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderAttendanceRows();
+ }catch(e){alert("Gagal memuat absensi: "+e.message);}
+}
+async function saveAll(){
+ const date=$("workDate").value;if(!date){alert("Pilih tanggal kerja.");return;}
+ const btn=$("saveAllBtn");btn.disabled=true;btn.textContent="Menyimpan...";
+ try{
+  const batchRows=employees.filter(e=>e.active!==false).map(e=>getRowData(e.id)).filter(Boolean);
+  for(const data of batchRows){
+   const id=attendanceDocId(date,data.employeeId);
+   await setDoc(doc(db,"attendance",id),{...data,dibuatPada:serverTimestamp()},{merge:true});
+  }
+  await loadAttendance();
+  alert(`Berhasil menyimpan ${batchRows.length} pegawai untuk ${date}.`);
+ }catch(e){alert("Gagal menyimpan: "+e.message);}
+ finally{btn.disabled=false;btn.textContent="Simpan Semua Pegawai";}
+}
+function renderEmployeeTable(){
+ $("employeeRows").innerHTML=employees.map(e=>`<tr>
+ <td>${escapeHtml(e.nama)}</td><td>${escapeHtml(e.gender||"Laki-laki")}</td><td>${rupiah(e.dailyRate)}</td><td>${rupiah(e.pieceworkRate)}</td><td>${escapeHtml(e.pieceworkUnit||"-")}</td>
+ <td>${e.active===false?"Nonaktif":"Aktif"}</td>
+ <td><button class="secondary" data-edit="${escapeHtml(e.id)}">Edit</button> <button class="danger" data-toggle="${escapeHtml(e.id)}">${e.active===false?"Aktifkan":"Nonaktifkan"}</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada pegawai.</td></tr>';
+ $("employeeRows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editEmployee(b.dataset.edit));
+ $("employeeRows").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>toggleEmployee(b.dataset.toggle));
+}
+async function saveEmployee(){
+ const id=$("editEmployeeId").value, nama=$("empName").value.trim();
+ if(!nama){alert("Nama pegawai wajib diisi.");return;}
+ const data={nama,gender:$("empGender").value,dailyRate:Number($("empDaily").value)||0,pieceworkRate:Number($("empPieceRate").value)||0,pieceworkUnit:$("empUnit").value.trim()||"unit",active:true};
+ try{
+  if(id){const old=employees.find(e=>e.id===id);data.active=old?.active!==false;await updateDoc(doc(db,"employees",id),data);}
+  else await addDoc(collection(db,"employees"),data);
+  clearEmployeeForm();alert("Data pegawai tersimpan.");
+ }catch(e){alert("Gagal menyimpan pegawai: "+e.message);}
+}
+function editEmployee(id){
+ const e=employees.find(x=>x.id===id);if(!e)return;
+ $("editEmployeeId").value=id;$("empName").value=e.nama||"";$("empGender").value=e.gender||"Laki-laki";$("empDaily").value=e.dailyRate||0;$("empPieceRate").value=e.pieceworkRate||0;$("empUnit").value=e.pieceworkUnit||"unit";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function clearEmployeeForm(){$("editEmployeeId").value="";$("empName").value="";$("empGender").value="Laki-laki";$("empDaily").value=0;$("empPieceRate").value=0;$("empUnit").value="";}
+async function toggleEmployee(id){
+ const e=employees.find(x=>x.id===id);if(!e)return;
+ if(!confirm(`${e.active===false?"Aktifkan":"Nonaktifkan"} ${e.nama}?`))return;
+ await updateDoc(doc(db,"employees",id),{active:e.active===false});
+}
+async function getReportData(){
+ const month=$("reportMonth").value,period=$("reportPeriod").value;
+ if(!month){alert("Pilih bulan.");return;}
+ const start=period==="1-15"?`${month}-01`:`${month}-16`;
+ const end=period==="1-15"?`${month}-15`:`${month}-31`;
+ const snap=await getDocs(query(collection(db,"attendance"),where("tanggal",">=",start),where("tanggal","<=",end)));
+ const docs=snap.docs.map(d=>({id:d.id,...d.data()}));
+ const byEmployee={};
+ docs.forEach(a=>{
+  const id=a.employeeId;if(!id)return;
+  if(!byEmployee[id])byEmployee[id]={employeeId:id,nama:a.nama||employees.find(e=>e.id===id)?.nama||"Pegawai",daily:0,piece:0,overtime:0,deduction:0,total:0,days:0};
+  const x=byEmployee[id];
+  x.daily+=Number(a.dailyAmount??((a.status==="Hadir"||a.status==="Terlambat")?employees.find(e=>e.id===id)?.dailyRate||0:0));
+  x.piece+=Number(a.pieceworkTotal??(Number(a.pieceworkQty??a.jumlah??0)*Number(a.pieceworkRate??employees.find(e=>e.id===id)?.pieceworkRate??0)));
+  x.overtime+=Number(a.overtimeTotal??(Number(a.overtimeHours||0)*Number(a.overtimeRate||0)));
+  x.deduction+=Number(a.lateDeduction??0);
+  x.total+=Number(a.total??(Number(a.dailyAmount||0)+Number(a.pieceworkTotal||0)+Number(a.overtimeTotal||0)-Number(a.lateDeduction||0)));
+  if(["Hadir","Terlambat"].includes(a.status))x.days++;
+ });
+ const rows=Object.values(byEmployee).sort((a,b)=>a.nama.localeCompare(b.nama));
+ $("summary").innerHTML=[
+  ["Total Pegawai",rows.length],["Upah Harian",rupiah(rows.reduce((s,x)=>s+x.daily,0))],
+  ["Borongan",rupiah(rows.reduce((s,x)=>s+x.piece,0))],["Lemburan",rupiah(rows.reduce((s,x)=>s+x.overtime,0))],
+  ["Potongan",rupiah(rows.reduce((s,x)=>s+x.deduction,0))],["Gaji Bersih",rupiah(rows.reduce((s,x)=>s+x.total,0))]
+ ].map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join("");
+ $("reportRows").innerHTML=rows.map(x=>`<tr><td>${escapeHtml(x.nama)}</td><td>${rupiah(x.daily)}</td><td>${rupiah(x.piece)}</td><td>${rupiah(x.overtime)}</td><td>${rupiah(x.deduction)}</td><td><b>${rupiah(x.total)}</b></td><td class="no-print"><button data-receipt="${escapeHtml(x.employeeId)}">Cetak Struk</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada data pada periode ini.</td></tr>';
+ $("reportRows").querySelectorAll("[data-receipt]").forEach(b=>b.onclick=()=>printReceipt(byEmployee[b.dataset.receipt],month,period,docs));
+}
+function printReceipt(x,month,period,docs){
+ const details=docs.filter(a=>a.employeeId===x.employeeId).sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
+ const days=details.filter(a=>["Hadir","Terlambat"].includes(a.status)).length;
+ const totalOvertimeHours=details.reduce((s,a)=>s+Number(a.overtimeHours||0),0);
+ const html=`<!doctype html><html><head><meta charset="utf-8"><title>Struk Gaji</title><style>body{font-family:Arial;padding:24px;color:#111}.paper{max-width:520px;margin:auto}h2{text-align:center;margin-bottom:4px}.muted{text-align:center;color:#555;font-size:12px}.line{border-top:1px dashed #777;margin:14px 0}.r{display:flex;justify-content:space-between;padding:5px 0}.total{font-weight:bold;font-size:18px;border-top:1px solid #111;padding-top:10px}table{width:100%;border-collapse:collapse;font-size:12px}td{padding:5px;border-bottom:1px solid #ddd}@media print{button{display:none}}</style></head><body><div class="paper"><h2>STRUK PENGGAJIAN</h2><div class="muted">Periode ${periodLabel(month,period)}</div><div class="line"></div><div class="r"><b>Nama Pegawai</b><b>${escapeHtml(x.nama)}</b></div><div class="r"><span>Jumlah hari hadir</span><span>${days} hari</span></div><div class="r"><span>Total jam lembur</span><span>${totalOvertimeHours} jam</span></div><div class="line"></div><div class="r"><span>Upah harian</span><b>${rupiah(x.daily)}</b></div><div class="r"><span>Upah borongan</span><b>${rupiah(x.piece)}</b></div><div class="r"><span>Upah lemburan</span><b>${rupiah(x.overtime)}</b></div><div class="r"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="r total"><span>GAJI BERSIH</span><span>${rupiah(x.total)}</span></div><div class="line"></div><h3>Rincian Kehadiran</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>Lembur ${Number(a.overtimeHours||0)} jam</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table><p class="muted" style="margin-top:24px">Dokumen ini dicetak dari aplikasi Manajemen Penggajian.</p><button onclick="window.print()">Cetak</button></div></body></html>`;
+ const w=window.open("","_blank");if(!w){alert("Izinkan pop-up browser untuk mencetak struk.");return;}w.document.write(html);w.document.close();
+}
+function switchTab(tab){
+ activeTab=tab;
+ $("payrollView").classList.toggle("hidden",tab!=="payrollView");
+ $("employeeView").classList.toggle("hidden",tab!=="employeeView");
+ document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.tab===tab);b.classList.toggle("secondary",b.dataset.tab!==tab);});
+}
+async function checkAdmin(user){
+ const userSnap=await getDoc(doc(db,"users",user.uid));
+ if(!userSnap.exists()||userSnap.data().role!=="admin"){await signOut(auth);msg("loginMsg","Akun ini belum terdaftar sebagai admin di users/{UID}.",true);return false;}
+ $("welcome").textContent=userSnap.data().nama||"Admin";
+ $("userEmail").textContent=user.email||"";
+ $("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");
+ await loadEmployees();await loadAttendance();return true;
+}
+$("loginBtn").onclick=async()=>{
+ msg("loginMsg","Sedang masuk...");
+ try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}
+ catch(e){msg("loginMsg","Login gagal: "+e.message,true);}
+};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{
+ if(user){currentUser=user;try{await checkAdmin(user);}catch(e){msg("loginMsg","Gagal memeriksa admin: "+e.message,true);}}
+ else{$("appPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");if(unsubEmployees){unsubEmployees();unsubEmployees=null;}}
+});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$("workDate").onchange=loadAttendance;
+$("loadDateBtn").onclick=loadAttendance;
+$("saveAllBtn").onclick=saveAll;
+$("overtimeRate").oninput=updateRowDisplays;
+$("saveEmployee").onclick=saveEmployee;
+$("cancelEdit").onclick=clearEmployeeForm;
+$("refreshReport").onclick=()=>getReportData().catch(e=>alert("Gagal membuat rekap: "+e.message));
 </script>
-<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.error));</script>
-</body></html>
+</body>
+</html>
