@@ -4,11 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123b70">
-<title>Manajemen Penggajian</title>
+<title>Tusuk Sate Pendekar Jaya</title>
 <style>
 :root{--blue:#123b70;--blue2:#1d4f91;--bg:#f3f6fb;--card:#fff;--text:#172033;--muted:#68758a;--line:#e3e9f2;--green:#138a55;--red:#c43d3d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
-header{background:linear-gradient(120deg,var(--blue),var(--blue2));color:#fff;padding:18px 16px}
+header{background:linear-gradient(120deg,#102e59,#1d5595);color:#fff;padding:22px 16px;box-shadow:0 4px 15px #10264a22}
+header h1{letter-spacing:.5px}
+#dashboardView .card:first-child{background:linear-gradient(135deg,#fff,#f3f7fd)}
+#dashboardView .stat{background:#fff;border-color:#dce6f3;box-shadow:0 2px 8px #10264a08}
+.tabs button{min-width:130px}
+
 .wrap{max-width:1100px;margin:auto;padding:0 14px}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;font-size:13px;opacity:.85}
 main{max-width:1100px;margin:16px auto;padding:0 14px 40px}
 .topbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -39,7 +44,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>Manajemen Penggajian</h1><p>Penggajian harian, borongan, lemburan, potongan keterlambatan dan struk</p></div></header>
+<header><div class="wrap"><h1>🏢 TUSUK SATE PENDEKAR JAYA</h1><p>Sistem Manajemen Usaha &amp; Penggajian Pegawai</p></div></header>
 <main>
 <section id="loginPanel" class="card login">
 <h2>Login Admin</h2>
@@ -54,12 +59,28 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 <div><b id="welcome">Admin</b><div class="muted" id="userEmail"></div></div>
 <button id="logoutBtn" class="secondary">Keluar</button>
 </div>
-<div class="topbar tabs no-print">
-<button class="active" data-tab="payrollView">Penggajian &amp; Struk</button>
-<button data-tab="employeeView" class="secondary">Data Pegawai</button>
+<section id="dashboardView">
+<div class="card">
+<h2>Dashboard</h2>
+<div class="summary" id="dashboardSummary">
+<div class="stat"><span>Total Pegawai</span><b id="dashEmployees">0</b></div>
+<div class="stat"><span>Total Penggajian Periode</span><b id="dashPayroll">Rp0</b></div>
+<div class="stat"><span>Total Lemburan Periode</span><b id="dashOvertime">Rp0</b></div>
+<div class="stat"><span>Total Potongan Periode</span><b id="dashDeduction">Rp0</b></div>
 </div>
+</div>
+<div class="card no-print">
+<h2>Menu Utama</h2>
+<div class="tabs">
+<button data-tab="payrollView">Penggajian &amp; Struk</button>
+<button data-tab="employeeView" class="secondary">Data Pegawai</button>
+<button data-tab="attendanceHistoryView" class="secondary">Riwayat Absensi</button>
+</div>
+</div>
+</section>
 
-<section id="payrollView">
+<section id="payrollView" class="hidden">
+<div class="actions no-print"><button class="secondary" data-tab="dashboardView">← Dashboard</button></div>
 <div class="card no-print">
 <h2>Input Penggajian Harian</h2>
 <div class="notice">Semua pegawai aktif ditampilkan sekaligus. Isi kolom harian, borongan, dan lemburan, lalu tekan Simpan Semua. Jam masuk setelah pukul 07.30 dihitung terlambat. Potongan per kejadian: perempuan Rp6.000 dan laki-laki Rp7.000.</div>
@@ -95,6 +116,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 </section>
 
 <section id="employeeView" class="hidden">
+<div class="actions no-print"><button class="secondary" data-tab="dashboardView">← Dashboard</button></div>
 <div class="card">
 <h2>Tambah / Edit Pegawai</h2>
 <input type="hidden" id="editEmployeeId">
@@ -109,13 +131,26 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 </div>
 <div class="card"><h2>Daftar Pegawai</h2><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Jenis Kelamin</th><th>Tarif Harian</th><th>Tarif Borongan</th><th>Satuan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="employeeRows"></tbody></table></div></div>
 </section>
+
+<section id="attendanceHistoryView" class="hidden">
+<div class="actions no-print"><button class="secondary" data-tab="dashboardView">← Dashboard</button></div>
+<div class="card">
+<h2>Riwayat Absensi</h2>
+<div class="grid">
+<div class="field"><label>Bulan</label><input type="month" id="historyMonth"></div>
+<div class="field"><label>Petunjuk</label><div class="muted">Tekan Edit untuk memuat absensi tanggal tersebut ke formulir penggajian. Setelah diperbaiki, tekan Simpan Semua Pegawai.</div></div>
+</div>
+<div class="actions no-print"><button id="loadHistoryBtn" class="secondary">Tampilkan Riwayat</button></div>
+<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Status</th><th>Jam Masuk</th><th>Lembur</th><th>Potongan</th><th>Total</th><th class="no-print">Aksi</th></tr></thead><tbody id="historyRows"><tr><td colspan="8">Pilih bulan untuk melihat riwayat.</td></tr></tbody></table></div>
+</div>
+</section>
 </section>
 </main>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCEurNHW2V5eR2eFc8TmucwuqVk6i1IhB4",
@@ -136,6 +171,7 @@ const today = new Date();
 const dateISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 $("workDate").value = dateISO(today);
 $("reportMonth").value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}`;
+$("historyMonth").value = $("reportMonth").value;
 let employees = [], attendanceCache = [], currentUser = null, activeTab = "payrollView";
 let unsubEmployees = null, unsubAttendance = null;
 let rowValues = {};
@@ -253,9 +289,18 @@ function renderEmployeeTable(){
  $("employeeRows").innerHTML=employees.map(e=>`<tr>
  <td>${escapeHtml(e.nama)}</td><td>${escapeHtml(e.gender||"Laki-laki")}</td><td>${rupiah(e.dailyRate)}</td><td>${rupiah(e.pieceworkRate)}</td><td>${escapeHtml(e.pieceworkUnit||"-")}</td>
  <td>${e.active===false?"Nonaktif":"Aktif"}</td>
- <td><button class="secondary" data-edit="${escapeHtml(e.id)}">Edit</button> <button class="danger" data-toggle="${escapeHtml(e.id)}">${e.active===false?"Aktifkan":"Nonaktifkan"}</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada pegawai.</td></tr>';
+ <td><button class="secondary" data-edit="${escapeHtml(e.id)}">Edit</button> <button class="secondary" data-toggle="${escapeHtml(e.id)}">${e.active===false?"Aktifkan":"Nonaktifkan"}</button> <button class="danger" data-delete-employee="${escapeHtml(e.id)}">Hapus</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada pegawai.</td></tr>';
  $("employeeRows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editEmployee(b.dataset.edit));
  $("employeeRows").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>toggleEmployee(b.dataset.toggle));
+ $("employeeRows").querySelectorAll("[data-delete-employee]").forEach(b=>b.onclick=()=>deleteEmployee(b.dataset.deleteEmployee));
+}
+async function deleteEmployee(id){
+ const e=employees.find(x=>x.id===id);if(!e)return;
+ if(!confirm(`Hapus pegawai ${e.nama} secara permanen? Riwayat absensinya tidak ikut terhapus.`))return;
+ try{
+  await deleteDoc(doc(db,"employees",id));
+  alert("Data pegawai berhasil dihapus. Riwayat absensi lama tetap tersimpan.");
+ }catch(err){alert("Gagal menghapus pegawai: "+err.message);}
 }
 async function saveEmployee(){
  const id=$("editEmployeeId").value, nama=$("empName").value.trim();
@@ -277,6 +322,52 @@ async function toggleEmployee(id){
  const e=employees.find(x=>x.id===id);if(!e)return;
  if(!confirm(`${e.active===false?"Aktifkan":"Nonaktifkan"} ${e.nama}?`))return;
  await updateDoc(doc(db,"employees",id),{active:e.active===false});
+}
+async function loadHistory(){
+ const month=$("historyMonth").value;
+ if(!month){alert("Pilih bulan riwayat.");return;}
+ const start=`${month}-01`,end=`${month}-31`;
+ try{
+  const snap=await getDocs(query(collection(db,"attendance"),where("tanggal",">=",start),where("tanggal","<=",end)));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.tanggal.localeCompare(a.tanggal)||String(a.nama||"").localeCompare(String(b.nama||"")));
+  $("historyRows").innerHTML=rows.map(a=>`<tr>
+   <td>${escapeHtml(a.tanggal||"-")}</td><td>${escapeHtml(a.nama||"-")}</td><td>${escapeHtml(a.status||"-")}</td>
+   <td>${escapeHtml(a.jamMasuk||"-")}</td><td>${Number(a.overtimeHours||0)} jam</td>
+   <td>${rupiah(a.lateDeduction||0)}</td><td><b>${rupiah(a.total||0)}</b></td>
+   <td class="no-print"><button class="secondary" data-history-edit="${escapeHtml(a.tanggal)}">Edit</button> <button class="danger" data-history-delete="${escapeHtml(a.id)}">Hapus</button></td>
+  </tr>`).join("")||'<tr><td colspan="8">Belum ada absensi pada bulan ini.</td></tr>';
+  $("historyRows").querySelectorAll("[data-history-edit]").forEach(b=>b.onclick=async()=>{
+   $("workDate").value=b.dataset.historyEdit;
+   await loadAttendance();
+   switchTab("payrollView");
+   window.scrollTo({top:0,behavior:"smooth"});
+   alert("Absensi tanggal "+b.dataset.historyEdit+" sudah dimuat. Ubah data pegawai di tabel, lalu tekan Simpan Semua Pegawai.");
+  });
+  $("historyRows").querySelectorAll("[data-history-delete]").forEach(b=>b.onclick=()=>deleteAttendance(b.dataset.historyDelete));
+ }catch(e){alert("Gagal memuat riwayat: "+e.message);}
+}
+async function deleteAttendance(id){
+ if(!confirm("Hapus catatan absensi ini secara permanen?"))return;
+ try{
+  await deleteDoc(doc(db,"attendance",id));
+  await loadHistory();
+  if($("workDate").value) await loadAttendance();
+  alert("Catatan absensi berhasil dihapus.");
+ }catch(e){alert("Gagal menghapus absensi: "+e.message);}
+}
+async function updateDashboard(){
+ $("dashEmployees").textContent=employees.filter(e=>e.active!==false).length;
+ const month=$("reportMonth").value,period=$("reportPeriod").value;
+ if(!month)return;
+ try{
+  const start=period==="1-15"?`${month}-01`:`${month}-16`;
+  const end=period==="1-15"?`${month}-15`:`${month}-31`;
+  const snap=await getDocs(query(collection(db,"attendance"),where("tanggal",">=",start),where("tanggal","<=",end)));
+  const docs=snap.docs.map(d=>d.data());
+  $("dashPayroll").textContent=rupiah(docs.reduce((n,a)=>n+Number(a.total||0),0));
+  $("dashOvertime").textContent=rupiah(docs.reduce((n,a)=>n+Number(a.overtimeTotal||0),0));
+  $("dashDeduction").textContent=rupiah(docs.reduce((n,a)=>n+Number(a.lateDeduction||0),0));
+ }catch(e){console.warn("Dashboard summary:",e.message);}
 }
 async function getReportData(){
  const month=$("reportMonth").value,period=$("reportPeriod").value;
@@ -315,9 +406,13 @@ function printReceipt(x,month,period,docs){
 }
 function switchTab(tab){
  activeTab=tab;
+ $("dashboardView").classList.toggle("hidden",tab!=="dashboardView");
  $("payrollView").classList.toggle("hidden",tab!=="payrollView");
  $("employeeView").classList.toggle("hidden",tab!=="employeeView");
+ $("attendanceHistoryView").classList.toggle("hidden",tab!=="attendanceHistoryView");
  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.tab===tab);b.classList.toggle("secondary",b.dataset.tab!==tab);});
+ if(tab==="attendanceHistoryView") loadHistory();
+ if(tab==="dashboardView") updateDashboard();
 }
 async function checkAdmin(user){
  const userSnap=await getDoc(doc(db,"users",user.uid));
@@ -325,7 +420,7 @@ async function checkAdmin(user){
  $("welcome").textContent=userSnap.data().nama||"Admin";
  $("userEmail").textContent=user.email||"";
  $("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");
- await loadEmployees();await loadAttendance();return true;
+ await loadEmployees();await loadAttendance();switchTab("dashboardView");await updateDashboard();return true;
 }
 $("loginBtn").onclick=async()=>{
  msg("loginMsg","Sedang masuk...");
@@ -344,7 +439,10 @@ $("saveAllBtn").onclick=saveAll;
 $("overtimeRate").oninput=updateRowDisplays;
 $("saveEmployee").onclick=saveEmployee;
 $("cancelEdit").onclick=clearEmployeeForm;
-$("refreshReport").onclick=()=>getReportData().catch(e=>alert("Gagal membuat rekap: "+e.message));
+$("refreshReport").onclick=()=>getReportData().then(updateDashboard).catch(e=>alert("Gagal membuat rekap: "+e.message));
+$("loadHistoryBtn").onclick=loadHistory;
+$("reportMonth").onchange=updateDashboard;
+$("reportPeriod").onchange=updateDashboard;
 </script>
 </body>
 </html>
