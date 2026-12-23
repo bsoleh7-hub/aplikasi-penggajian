@@ -67,5 +67,20 @@ document.getElementById("content").innerHTML=
 "<h2>"+judul[n]+"</h2><p>Modul "+judul[n]+" akan kita bangun pada tahap berikutnya.</p>";
 }
 </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    GANTI_DENGAN_KONFIGURASI_FIREBASE_KAMU
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  console.log("Firebase berhasil terhubung!");
+</script>
 </body>
 </html>
