@@ -86,7 +86,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 <div class="notice">Semua pegawai aktif ditampilkan sekaligus. Isi kolom harian, borongan, dan lemburan, lalu tekan Simpan Semua. Jam masuk setelah pukul 07.30 dihitung terlambat. Potongan per kejadian: perempuan Rp6.000 dan laki-laki Rp7.000.</div>
 <div class="grid">
 <div class="field"><label>Tanggal kerja</label><input type="date" id="workDate"></div>
-<div class="field"><label>Periode struk</label><select id="period"><option value="1-15">Tanggal 1–15</option><option value="16-akhir">Tanggal 16–akhir bulan</option></select></div>
+<div class="field"><label>Periode struk otomatis</label><input id="periodDisplay" type="text" readonly></div>
 <div class="field"><label>Tarif lembur per jam (Rp)</label><input id="overtimeRate" type="number" min="0" value="10000"></div>
 <div class="field"><label>Batas jam masuk</label><input id="startTime" type="time" value="07:30" disabled></div>
 </div>
@@ -107,7 +107,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 <h2>Rekap Penggajian &amp; Struk</h2>
 <div class="grid no-print">
 <div class="field"><label>Bulan</label><input type="month" id="reportMonth"></div>
-<div class="field"><label>Periode</label><select id="reportPeriod"><option value="1-15">Tanggal 1–15</option><option value="16-akhir">Tanggal 16–akhir bulan</option></select></div>
+<div class="field"><label>Periode rekap otomatis</label><input id="reportPeriodDisplay" type="text" readonly></div>
 </div>
 <div class="actions no-print"><button id="refreshReport" class="secondary">Tampilkan Rekap</button></div>
 <div class="summary" id="summary"></div>
@@ -175,17 +175,29 @@ const dateISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0"
 $("workDate").value = dateISO(today);
 $("reportMonth").value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}`;
 $("historyMonth").value = $("reportMonth").value;
+syncPeriodDisplays();
 let employees = [], attendanceCache = [], currentUser = null, activeTab = "payrollView";
 let unsubEmployees = null, unsubAttendance = null;
 let rowValues = {};
 
 function msg(el, text, isError=false){ $(el).textContent=text; $(el).style.color=isError?"#b83232":"#138a55"; }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function getPeriodKey(date){
+ const day=Number(String(date||"").slice(8,10));
+ return day>=16 ? "16-akhir" : "1-15";
+}
 function getPeriod(date, period){
- const day=Number(date.slice(8,10));
- return period==="1-15" ? day>=1&&day<=15 : day>=16;
+ return getPeriodKey(date)===period;
 }
 function periodLabel(month,period){return `${month} (${period==="1-15"?"Tanggal 1–15":"Tanggal 16–akhir bulan"})`;}
+function syncPeriodDisplays(){
+ const date=$("workDate").value;
+ const period=getPeriodKey(date);
+ const label=period==="1-15"?"Tanggal 1–15":"Tanggal 16–akhir bulan";
+ if($("periodDisplay")) $("periodDisplay").value=label;
+ if($("reportPeriodDisplay")) $("reportPeriodDisplay").value=label;
+ if(date && $("reportMonth")) $("reportMonth").value=date.slice(0,7);
+}
 function attendanceDocId(date, employeeId){return `${date}_${employeeId}`;}
 function lateMinutesFromTime(t){
  if(!t) return 0;
@@ -362,7 +374,7 @@ async function deleteAttendance(id){
 }
 async function updateDashboard(){
  $("dashEmployees").textContent=employees.filter(e=>e.active!==false).length;
- const month=$("reportMonth").value,period=$("reportPeriod").value;
+ const month=$("reportMonth").value,period=getPeriodKey($("workDate").value);
  if(!month)return;
  try{
   const start=period==="1-15"?`${month}-01`:`${month}-16`;
@@ -375,7 +387,7 @@ async function updateDashboard(){
  }catch(e){console.warn("Dashboard summary:",e.message);}
 }
 async function getReportData(){
- const month=$("reportMonth").value,period=$("reportPeriod").value;
+ const month=$("reportMonth").value,period=getPeriodKey($("workDate").value);
  if(!month){alert("Pilih bulan.");return;}
  const start=period==="1-15"?`${month}-01`:`${month}-16`;
  const end=period==="1-15"?`${month}-15`:`${month}-31`;
@@ -438,7 +450,7 @@ onAuthStateChanged(auth,async user=>{
  else{$("appPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");if(unsubEmployees){unsubEmployees();unsubEmployees=null;}}
 });
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-$("workDate").onchange=loadAttendance;
+$("workDate").onchange=()=>{syncPeriodDisplays();loadAttendance();updateDashboard();};
 $("loadDateBtn").onclick=loadAttendance;
 $("saveAllBtn").onclick=saveAll;
 $("overtimeRate").oninput=updateRowDisplays;
@@ -447,7 +459,7 @@ $("cancelEdit").onclick=clearEmployeeForm;
 $("refreshReport").onclick=()=>getReportData().then(updateDashboard).catch(e=>alert("Gagal membuat rekap: "+e.message));
 $("loadHistoryBtn").onclick=loadHistory;
 $("reportMonth").onchange=updateDashboard;
-$("reportPeriod").onchange=updateDashboard;
+
 </script>
 </body>
 </html>
