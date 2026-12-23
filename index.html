@@ -37,6 +37,7 @@ nav button{
  color:#123b70;font-weight:bold;box-shadow:0 2px 6px #00000010
 }
 button:active{background:#dceaff}
+button:disabled{opacity:.6}
 #content{background:white;padding:18px;margin-top:18px;border-radius:12px}
 input{
  width:100%;padding:12px;margin:7px 0 14px;
@@ -79,7 +80,7 @@ input{
  <p id="loginMessage"></p>
 </div>
 
-<!-- DASHBOARD -->
+<!-- DASHBOARD ADMIN -->
 <div id="appContent" style="display:none;">
 
 <header>🏢 MANAJEMEN USAHA</header>
@@ -136,6 +137,7 @@ function menu(n){
 
 <script type="module">
 
+// FIREBASE AUTHENTICATION
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
 
@@ -146,6 +148,14 @@ import {
  signOut
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
+// FIRESTORE DATABASE
+import {
+ getFirestore,
+ doc,
+ getDoc
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+// KONFIGURASI FIREBASE
 const firebaseConfig = {
  apiKey: "AIzaSyCEurNHW2V5eR2eFc8TmucwuqVk6i1IhB4",
  authDomain: "penggajian-usaha.firebaseapp.com",
@@ -156,14 +166,18 @@ const firebaseConfig = {
  measurementId: "G-69Q2ENN8X4"
 };
 
+// INISIALISASI
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 
+// ELEMEN HALAMAN
 const loginPage = document.getElementById("loginPage");
 const dashboard = document.getElementById("appContent");
 const loginButton = document.getElementById("btnLogin");
 const message = document.getElementById("loginMessage");
 
+// LOGIN ADMIN
 loginButton.addEventListener("click", async () => {
 
  const email = document.getElementById("emailLogin").value.trim();
@@ -177,20 +191,19 @@ loginButton.addEventListener("click", async () => {
 
  loginButton.disabled = true;
  message.textContent = "Sedang memeriksa akun...";
+ message.style.color = "#123b70";
 
  try{
   await signInWithEmailAndPassword(auth,email,password);
-  message.textContent = "Login berhasil!";
-  message.style.color = "green";
  }catch(error){
   message.textContent = "Login gagal: " + error.message;
   message.style.color = "red";
- }finally{
   loginButton.disabled = false;
  }
 
 });
 
+// LOGOUT
 document.getElementById("logoutButton").addEventListener("click", async()=>{
  try{
   await signOut(auth);
@@ -199,17 +212,54 @@ document.getElementById("logoutButton").addEventListener("click", async()=>{
  }
 });
 
-onAuthStateChanged(auth,(user)=>{
- if(user){
-  loginPage.style.display = "none";
-  dashboard.style.display = "block";
- }else{
+// PEMERIKSAAN AKUN DAN ROLE ADMIN
+onAuthStateChanged(auth, async (user)=>{
+
+ loginButton.disabled = false;
+
+ if(!user){
   loginPage.style.display = "block";
   dashboard.style.display = "none";
+  return;
  }
+
+ loginPage.style.display = "block";
+ dashboard.style.display = "none";
+ message.textContent = "Memeriksa hak akses admin...";
+ message.style.color = "#123b70";
+
+ try{
+
+  const userRef = doc(db,"users",user.uid);
+  const userSnap = await getDoc(userRef);
+
+  if(!userSnap.exists() || userSnap.data().role !== "admin"){
+   await signOut(auth);
+   message.textContent = "Akses ditolak. Akun ini bukan admin.";
+   message.style.color = "red";
+   return;
+  }
+
+  // ADMIN BERHASIL DIVERIFIKASI
+  loginPage.style.display = "none";
+  dashboard.style.display = "block";
+
+ }catch(error){
+
+  await signOut(auth);
+
+  message.textContent =
+   "Gagal memeriksa hak akses. Periksa koneksi dan Firestore Rules.";
+
+  message.style.color = "red";
+
+  console.error(error);
+
+ }
+
 });
 
-console.log("Firebase berhasil diinisialisasi.");
+console.log("Firebase dan pemeriksaan admin aktif.");
 
 </script>
 
