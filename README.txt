@@ -1,35 +1,17 @@
-# Aplikasi Penggajian — versi awal gratis
+PAKET APLIKASI PENGGAJIAN + ABSENSI
 
-## Isi folder
-- `index.html`: aplikasi web, login admin, pemeriksaan role, dan CRUD data pegawai.
-- `manifest.json`, `service-worker.js`, `icon.svg`: dukungan instalasi PWA.
-- `firestore.rules`: aturan keamanan Firestore.
+Upload semua file hasil ekstrak ke akar repositori GitHub, menggantikan file lama:
+index.html, manifest.json, service-worker.js, icon.svg, firestore.rules, README.txt.
 
-## Fitur yang sudah aktif
-- Login Firebase Authentication.
-- Pemeriksaan `users/{UID}.role == "admin"`.
-- Tambah, lihat, cari, edit, dan hapus pegawai.
-- Tarif gaji harian dapat diubah per pegawai.
-- Tarif gaji borongan dan nama satuan dapat diubah per pegawai.
+Fitur aktif:
+- Login admin dan pemeriksaan users/{UID}.role = admin.
+- Tambah, lihat, cari, edit, hapus pegawai.
+- Tarif gaji harian, tarif borongan, dan satuan borongan dapat diedit.
+- Absensi: tanggal, pegawai, status Hadir/Terlambat/Izin/Sakit/Alpa, jam masuk/pulang, keterangan.
+- Absensi dapat diedit dan dihapus. Satu dokumen per pegawai per tanggal; input ulang tanggal sama memperbarui catatan.
 
-## Upload ke GitHub
-1. Ekstrak ZIP di perangkat.
-2. Buka repositori GitHub `aplikasi-penggajian`.
-3. Upload file dari folder ini ke akar repositori (jangan upload ZIP sebagai pengganti file).
-4. Pastikan `index.html`, `manifest.json`, `service-worker.js`, dan `icon.svg` berada di tingkat paling atas.
-5. Commit changes. Vercel akan melakukan deployment otomatis.
-
-## Firestore
-Pastikan dokumen `users/{UID_ADMIN}` sudah ada dengan field:
-- `email` (string)
-- `role` (string): `admin`
-- `nama` (string)
-
-Jika Rules proyek belum sama, buka Firestore Database > Rules dan pasang isi `firestore.rules`.
-
-## Catatan
-- Versi ini merupakan fondasi awal: modul data pegawai dan pengaturan tarif aktif.
-- Menu absensi, penggajian otomatis, lembur, penjualan, pengeluaran, laporan, dan akun karyawan belum diaktifkan; akan ditambahkan bertahap.
-- Untuk sementara, hanya admin yang dapat mengakses data Firestore. Jangan membuka Rules dengan `allow read, write: if true`.
-- Firebase Web API key pada aplikasi web adalah konfigurasi publik; jangan pernah memasukkan password, private key, atau kredensial server ke file ini.
-- PWA dapat dipasang dari Chrome saat situs sudah online. Cache offline hanya menyimpan kerangka aplikasi; operasi database tetap membutuhkan internet.
+Penting:
+- Firestore Rules harus mengizinkan admin. Isi ada di firestore.rules.
+- Untuk sekarang hanya admin dapat mengakses data. Jangan gunakan allow read, write: if true.
+- Database online memerlukan internet. PWA cache hanya kerangka aplikasi.
+- Payroll otomatis, lembur, penjualan, pengeluaran, laporan, dan akun karyawan belum aktif.

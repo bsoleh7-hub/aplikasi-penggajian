@@ -1,202 +1,84 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123b70">
-<meta name="description" content="Aplikasi manajemen usaha dan penggajian pegawai">
-<link rel="manifest" href="manifest.json">
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b70"><link rel="manifest" href="manifest.json">
 <title>Manajemen Usaha</title>
 <style>
-:root{--blue:#123b70;--bg:#f2f5fa;--ink:#1c2940;--muted:#65738a;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--blue);color:#fff;padding:17px 20px;font-size:19px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;gap:10px}
-main{padding:16px;max-width:1050px;margin:auto}
-h2{font-size:19px;margin:8px 0 14px}.muted{color:var(--muted);font-size:13px}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
-.card,.panel{background:#fff;padding:16px;border-radius:12px;box-shadow:0 2px 8px #00000010}
-.card small{color:var(--muted)}.card strong{display:block;font-size:21px;margin-top:8px}
-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}
-button{cursor:pointer;font-weight:bold;border:0;border-radius:9px;padding:12px}
-nav button,.secondary{background:#fff;color:var(--blue);box-shadow:0 2px 6px #00000010}
-.primary{background:var(--blue);color:white}.danger{background:var(--red);color:white}
-button:disabled{opacity:.55;cursor:wait}
-#loginPage{max-width:420px;margin:55px auto;padding:24px;background:#fff;border-radius:13px;box-shadow:0 2px 12px #00000015}
-input,select,textarea{width:100%;padding:12px;margin:6px 0 13px;border:1px solid #ccd3df;border-radius:8px;font:inherit;background:#fff}
-label{font-size:13px;font-weight:bold}
-.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f2f5fa;color:#1c2940}
+header{background:#123b70;color:white;padding:16px;display:flex;justify-content:space-between;align-items:center;font-weight:bold}
+main{max-width:1050px;margin:auto;padding:16px}h2{font-size:19px}
+button{border:0;border-radius:8px;padding:11px 13px;font-weight:bold;cursor:pointer}
+.primary{background:#123b70;color:white}.secondary{background:#eaf0f8;color:#123b70}.danger{background:#b42318;color:white}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}nav button{background:white;color:#123b70;padding:15px 5px}
+.panel,.card,#loginPage{background:white;border-radius:12px;padding:16px;box-shadow:0 2px 8px #0001}
+#loginPage{max-width:420px;margin:50px auto;padding:24px}
+input,select{width:100%;padding:11px;border:1px solid #ccd3df;border-radius:8px;margin:5px 0 12px;font:inherit}
+label{font-size:13px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
-#content{margin-top:14px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
-th,td{padding:10px;border-bottom:1px solid #e7ebf1;text-align:left;white-space:nowrap}th{background:#f7f9fc}
-.rowbuttons{display:flex;gap:6px}.rowbuttons button{padding:8px;font-size:12px}
-.notice{padding:11px;border-radius:8px;background:#eef4ff;color:#123b70;margin:10px 0;font-size:13px}
-#logoutButton{background:var(--red);color:white}
-.hidden{display:none!important}
-@media(min-width:700px){nav{grid-template-columns:repeat(4,1fr)}.cards{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:520px){.formgrid{grid-template-columns:1fr}header{font-size:16px}}
-</style>
-</head>
-<body>
-<div id="loginPage">
- <h2>Login Aplikasi Penggajian</h2>
- <label for="emailLogin">Email</label><input id="emailLogin" type="email" autocomplete="username" placeholder="Email admin">
- <label for="passwordLogin">Password</label><input id="passwordLogin" type="password" autocomplete="current-password" placeholder="Password">
- <button id="btnLogin" class="primary" style="width:100%">Masuk</button>
- <p id="loginMessage" class="muted" role="status"></p>
-</div>
-
-<div id="appContent" class="hidden">
-<header><span>🏢 MANAJEMEN USAHA</span><button id="logoutButton">Keluar</button></header>
-<main>
- <h2>Dashboard</h2>
- <div class="cards">
-  <div class="card"><small>Total Pegawai</small><strong id="totalEmployees">0</strong></div>
-  <div class="card"><small>Jenis Gaji</small><strong>Harian & Borongan</strong></div>
-  <div class="card"><small>Status Database</small><strong id="dbStatus">Online</strong></div>
-  <div class="card"><small>Akun</small><strong id="accountLabel" style="font-size:14px;overflow-wrap:anywhere">Admin</strong></div>
- </div>
- <nav>
-  <button data-page="employees">👥 Data Pegawai</button>
-  <button data-page="attendance">📋 Absensi</button>
-  <button data-page="daily">💰 Gaji Harian</button>
-  <button data-page="piecework">📦 Gaji Borongan</button>
-  <button data-page="overtime">⏱️ Lemburan</button>
-  <button data-page="sales">🛒 Penjualan</button>
-  <button data-page="expenses">💸 Pengeluaran</button>
-  <button data-page="reports">📊 Laporan</button>
- </nav>
- <section id="content" class="panel">
-  <h2>Selamat Datang</h2><p>Sistem manajemen usaha dan penggajian pegawai.</p>
-  <p class="muted">Mulai dengan membuka Data Pegawai. Tarif gaji harian dan tarif borongan bisa diubah kapan saja oleh admin.</p>
- </section>
-</main>
-</div>
-
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;border-bottom:1px solid #e6eaf0;text-align:left;white-space:nowrap}
+th{background:#f6f8fb}.tablewrap{overflow-x:auto;margin-top:12px}.hidden{display:none!important}
+.muted{color:#65738a;font-size:13px}.formbox{background:#f7f9fc;padding:14px;border-radius:10px;margin:12px 0}
+@media(min-width:700px){nav{grid-template-columns:repeat(4,1fr)}}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<div id="loginPage"><h2>Login Aplikasi Penggajian</h2>
+<label>Email</label><input id="emailLogin" type="email" autocomplete="username">
+<label>Password</label><input id="passwordLogin" type="password" autocomplete="current-password">
+<button id="btnLogin" class="primary" style="width:100%">Masuk</button><p id="loginMessage" class="muted"></p></div>
+<div id="appContent" class="hidden"><header>🏢 MANAJEMEN USAHA <button id="logoutButton" class="danger">Keluar</button></header>
+<main><h2>Dashboard</h2><div class="panel"><b>Total Pegawai: <span id="totalEmployees">0</span></b> &nbsp; | &nbsp; <b>Hadir hari ini: <span id="todayPresent">0</span></b></div>
+<nav><button data-page="employees">👥 Data Pegawai</button><button data-page="attendance">📋 Absensi</button><button data-page="daily">💰 Gaji Harian</button><button data-page="piecework">📦 Gaji Borongan</button><button data-page="overtime">⏱️ Lemburan</button><button data-page="sales">🛒 Penjualan</button><button data-page="expenses">💸 Pengeluaran</button><button data-page="reports">📊 Laporan</button></nav>
+<section id="content" class="panel"><h2>Selamat Datang</h2><p class="muted">Mulai dari data pegawai, lalu catat absensi.</p></section></main></div>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, addDoc, getDocs, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+import{initializeApp}from"https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import{getFirestore,doc,getDoc,collection,addDoc,getDocs,updateDoc,deleteDoc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyCEurNHW2V5eR2eFc8TmucwuqVk6i1IhB4",authDomain:"penggajian-usaha.firebaseapp.com",projectId:"penggajian-usaha",storageBucket:"penggajian-usaha.firebasestorage.app",messagingSenderId:"245329658443",appId:"1:245329658443:web:95f9fe14af45a7395703ce",measurementId:"G-69Q2ENN8X4"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let employees=[],attendances=[];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n||0));
+function msg(t,bad=false){$("loginMessage").textContent=t;$("loginMessage").style.color=bad?"#b42318":"#123b70"}
+$("btnLogin").onclick=async()=>{const email=$("emailLogin").value.trim(),password=$("passwordLogin").value;if(!email||!password)return msg("Email dan password wajib diisi.",true);$("btnLogin").disabled=true;try{await signInWithEmailAndPassword(auth,email,password)}catch(e){msg("Login gagal: "+e.message,true);$("btnLogin").disabled=false}};
+$("logoutButton").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{ $("btnLogin").disabled=false;if(!user){$("loginPage").classList.remove("hidden");$("appContent").classList.add("hidden");return}
+$("loginPage").classList.remove("hidden");$("appContent").classList.add("hidden");msg("Memeriksa hak akses...");
+try{const u=await getDoc(doc(db,"users",user.uid));if(!u.exists()||u.data().role!=="admin"){await signOut(auth);msg("Akses ditolak: akun bukan admin.",true);return}
+$("loginPage").classList.add("hidden");$("appContent").classList.remove("hidden");await loadEmployees();await loadAttendance();updateCounts()
+}catch(e){await signOut(auth);msg("Gagal memeriksa profil admin / database.",true);console.error(e)}});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>openPage(b.dataset.page));
+async function loadEmployees(){const s=await getDocs(collection(db,"employees"));employees=s.docs.map(x=>({id:x.id,...x.data()}));$("totalEmployees").textContent=employees.length}
+async function loadAttendance(){const s=await getDocs(collection(db,"attendance"));attendances=s.docs.map(x=>({id:x.id,...x.data()}))}
+function updateCounts(){$("todayPresent").textContent=attendances.filter(x=>x.date===today()&&x.status==="Hadir").length}
+function openPage(p){if(p==="employees")return renderEmployees();if(p==="attendance")return renderAttendance();const names={daily:"Gaji Harian",piecework:"Gaji Borongan",overtime:"Lemburan",sales:"Penjualan",expenses:"Pengeluaran",reports:"Laporan"};$("content").innerHTML=`<h2>${names[p]}</h2><p class="muted">Modul ini kita aktifkan pada tahap berikutnya.</p>`}
 
-const firebaseConfig = {
- apiKey: "AIzaSyCEurNHW2V5eR2eFc8TmucwuqVk6i1IhB4",
- authDomain: "penggajian-usaha.firebaseapp.com",
- projectId: "penggajian-usaha",
- storageBucket: "penggajian-usaha.firebasestorage.app",
- messagingSenderId: "245329658443",
- appId: "1:245329658443:web:95f9fe14af45a7395703ce",
- measurementId: "G-69Q2ENN8X4"
-};
-const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
-const $=id=>document.getElementById(id);
-let currentUser=null, employeeCache=[];
+/* CRUD PEGAWAI DAN PENGATURAN TARIF */
+function renderEmployees(){$("content").innerHTML=`<h2>Data Pegawai</h2><p class="muted">Tarif gaji harian dan borongan bisa diedit kapan saja melalui tombol Edit.</p><button class="primary" id="newEmp">+ Tambah Pegawai</button><input id="searchEmp" placeholder="Cari nama / jabatan / HP"><div id="empForm"></div><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>Gaji/hari</th><th>Tarif borongan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="empRows"></tbody></table></div>`;$("newEmp").onclick=()=>employeeForm();$("searchEmp").oninput=drawEmployees;drawEmployees()}
+function drawEmployees(){const q=($("searchEmp")?.value||"").toLowerCase(),list=employees.filter(e=>[e.name,e.position,e.phone].join(" ").toLowerCase().includes(q));$("empRows").innerHTML=list.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.position||"-")}</td><td>${money(e.dailyRate)}</td><td>${money(e.pieceworkRate)}/${esc(e.pieceworkUnit||"unit")}</td><td>${esc(e.status||"Aktif")}</td><td><button class="secondary" data-e="${e.id}">Edit</button> <button class="danger" data-d="${e.id}">Hapus</button></td></tr>`).join("")||'<tr><td colspan="6">Belum ada pegawai.</td></tr>';document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>employeeForm(employees.find(e=>e.id===b.dataset.e)));document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>deleteEmployee(b.dataset.d))}
+function employeeForm(e={}){$("empForm").innerHTML=`<div class="formbox"><h3>${e.id?"Edit":"Tambah"} Pegawai</h3><form id="ef"><div class="grid">
+<div><label>Nama *</label><input name="name" required value="${esc(e.name||"")}"></div><div><label>Nomor HP</label><input name="phone" value="${esc(e.phone||"")}"></div>
+<div><label>Jabatan / Pekerjaan</label><input name="position" value="${esc(e.position||"")}"></div><div><label>Alamat</label><input name="address" value="${esc(e.address||"")}"></div>
+<div><label>Upah harian (Rp) *</label><input name="dailyRate" type="number" min="0" required value="${Number(e.dailyRate||0)}"></div><div><label>Tarif borongan per unit (Rp) *</label><input name="pieceworkRate" type="number" min="0" required value="${Number(e.pieceworkRate||0)}"></div>
+<div><label>Satuan borongan</label><input name="pieceworkUnit" value="${esc(e.pieceworkUnit||"unit")}"></div><div><label>Status</label><select name="status"><option ${e.status!=="Nonaktif"?"selected":""}>Aktif</option><option ${e.status==="Nonaktif"?"selected":""}>Nonaktif</option></select></div></div>
+<div class="actions"><button class="primary">Simpan</button><button type="button" class="secondary" id="cancelEmp">Batal</button></div></form></div>`;$("cancelEmp").onclick=()=>$("empForm").innerHTML="";
+$("ef").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target),data={name:f.get("name").trim(),phone:f.get("phone").trim(),position:f.get("position").trim(),address:f.get("address").trim(),dailyRate:Number(f.get("dailyRate")),pieceworkRate:Number(f.get("pieceworkRate")),pieceworkUnit:f.get("pieceworkUnit").trim()||"unit",status:f.get("status"),updatedAt:serverTimestamp()};try{if(e.id)await updateDoc(doc(db,"employees",e.id),data);else await addDoc(collection(db,"employees"),{...data,createdAt:serverTimestamp()});await loadEmployees();renderEmployees();alert("Data pegawai tersimpan.")}catch(err){console.error(err);alert("Gagal menyimpan data. Periksa koneksi/Rules.")}}}
+async function deleteEmployee(id){const e=employees.find(x=>x.id===id);if(!e||!confirm("Hapus "+e.name+"?"))return;try{await deleteDoc(doc(db,"employees",id));await loadEmployees();renderEmployees()}catch(err){alert("Gagal menghapus pegawai.")}}
 
-function rupiah(n){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n||0))}
-function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function showMessage(t, bad=false){$("loginMessage").textContent=t;$("loginMessage").style.color=bad?"#b42318":"#123b70"}
-
-$("btnLogin").addEventListener("click",async()=>{
- const email=$("emailLogin").value.trim(), password=$("passwordLogin").value;
- if(!email||!password){showMessage("Email dan password wajib diisi.",true);return}
- $("btnLogin").disabled=true;showMessage("Memeriksa akun...");
- try{await signInWithEmailAndPassword(auth,email,password)}
- catch(e){showMessage("Login gagal: "+e.message,true);$("btnLogin").disabled=false}
-});
-$("logoutButton").addEventListener("click",()=>signOut(auth));
-onAuthStateChanged(auth,async user=>{
- $("btnLogin").disabled=false;
- if(!user){currentUser=null;$("loginPage").classList.remove("hidden");$("appContent").classList.add("hidden");return}
- $("loginPage").classList.remove("hidden");$("appContent").classList.add("hidden");showMessage("Memeriksa hak akses...");
- try{
-  const snap=await getDoc(doc(db,"users",user.uid));
-  if(!snap.exists()||snap.data().role!=="admin"){await signOut(auth);showMessage("Akses ditolak. Akun ini bukan admin.",true);return}
-  currentUser=user;$("accountLabel").textContent=user.email||"Admin";
-  $("loginPage").classList.add("hidden");$("appContent").classList.remove("hidden");
-  await loadEmployees();
- }catch(e){await signOut(auth);showMessage("Gagal memeriksa profil admin atau koneksi database.",true);console.error(e)}
-});
-
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
-async function loadEmployees(){
- $("dbStatus").textContent="Memuat...";
- try{
-  const snap=await getDocs(collection(db,"employees"));
-  employeeCache=snap.docs.map(d=>({id:d.id,...d.data()}));
-  $("totalEmployees").textContent=employeeCache.length;$("dbStatus").textContent="Online";
- }catch(e){$("dbStatus").textContent="Error";console.error(e);alert("Gagal membaca data pegawai. Periksa Firestore Rules.")}
-}
-function openPage(page){
- if(page==="employees"){renderEmployees();return}
- const names={attendance:"Absensi Pegawai",daily:"Penggajian Harian",piecework:"Penggajian Borongan",overtime:"Lemburan",sales:"Penjualan",expenses:"Pengeluaran",reports:"Laporan"};
- $("content").innerHTML=`<h2>${names[page]||"Modul"}</h2><div class="notice">Modul ini akan kita aktifkan pada tahap berikutnya. Data pegawai dan pengaturan tarif gaji sudah tersedia.</div>`;
-}
-function renderEmployees(){
- $("content").innerHTML=`
- <h2>Data Pegawai</h2>
- <p class="muted">Tarif gaji harian dan tarif borongan dapat diedit kapan saja oleh admin.</p>
- <div class="actions"><button class="primary" id="addEmployee">+ Tambah Pegawai</button><button class="secondary" id="refreshEmployees">Muat Ulang</button></div>
- <input id="searchEmployee" placeholder="Cari nama, jabatan, atau nomor HP...">
- <div id="employeeFormArea"></div><div class="tablewrap"><table><thead><tr>
- <th>Nama</th><th>Jabatan</th><th>Gaji/Hari</th><th>Tarif Borongan</th><th>Status</th><th>Aksi</th>
- </tr></thead><tbody id="employeeRows"></tbody></table></div>`;
- $("addEmployee").onclick=()=>employeeForm();
- $("refreshEmployees").onclick=async()=>{await loadEmployees();renderEmployees()};
- $("searchEmployee").oninput=renderEmployeeRows;
- renderEmployeeRows();
-}
-function renderEmployeeRows(){
- const q=($("searchEmployee")?.value||"").toLowerCase();
- const rows=employeeCache.filter(e=>[e.name,e.position,e.phone].join(" ").toLowerCase().includes(q));
- $("employeeRows").innerHTML=rows.map(e=>`<tr>
- <td>${safe(e.name)}</td><td>${safe(e.position||"-")}</td>
- <td>${rupiah(e.dailyRate)}</td><td>${rupiah(e.pieceworkRate)} / ${safe(e.pieceworkUnit||"unit")}</td>
- <td>${safe(e.status||"Aktif")}</td><td><div class="rowbuttons">
- <button class="secondary" data-edit="${e.id}">Edit</button><button class="danger" data-delete="${e.id}">Hapus</button>
- </div></td></tr>`).join("")||`<tr><td colspan="6">Belum ada data pegawai.</td></tr>`;
- document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>employeeForm(employeeCache.find(e=>e.id===b.dataset.edit)));
- document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeEmployee(b.dataset.delete));
-}
-function employeeForm(e={}){
- $("employeeFormArea").innerHTML=`
- <div class="panel" style="margin:14px 0;background:#f8faff">
- <h3>${e.id?"Edit Pegawai":"Tambah Pegawai"}</h3>
- <form id="employeeForm">
- <div class="formgrid">
-  <div><label>Nama Pegawai *</label><input name="name" required value="${safe(e.name||"")}" placeholder="Nama lengkap"></div>
-  <div><label>Nomor HP</label><input name="phone" value="${safe(e.phone||"")}" placeholder="08xxxxxxxxxx"></div>
-  <div><label>Jabatan / Jenis Pekerjaan</label><input name="position" value="${safe(e.position||"")}" placeholder="Contoh: Produksi"></div>
-  <div><label>Alamat</label><input name="address" value="${safe(e.address||"")}" placeholder="Alamat pegawai"></div>
-  <div><label>Upah Gaji Harian (Rp) *</label><input name="dailyRate" type="number" min="0" step="1" required value="${Number(e.dailyRate||0)}"></div>
-  <div><label>Tarif Gaji Borongan per Unit (Rp) *</label><input name="pieceworkRate" type="number" min="0" step="1" required value="${Number(e.pieceworkRate||0)}"></div>
-  <div><label>Nama Satuan Borongan</label><input name="pieceworkUnit" value="${safe(e.pieceworkUnit||"unit")}" placeholder="Contoh: batang, lusin, ikat"></div>
-  <div><label>Status</label><select name="status"><option ${e.status!=="Nonaktif"?"selected":""}>Aktif</option><option ${e.status==="Nonaktif"?"selected":""}>Nonaktif</option></select></div>
- </div>
- <div class="actions"><button class="primary" type="submit">Simpan Pegawai</button><button class="secondary" type="button" id="cancelEmployee">Batal</button></div>
- <p class="muted">Nilai tarif dapat diubah kembali melalui tombol Edit kapan saja.</p>
- </form></div>`;
- $("cancelEmployee").onclick=()=>$("employeeFormArea").innerHTML="";
- $("employeeForm").onsubmit=async ev=>{
-  ev.preventDefault();const f=new FormData(ev.target);
-  const data={name:f.get("name").trim(),phone:f.get("phone").trim(),position:f.get("position").trim(),address:f.get("address").trim(),
-   dailyRate:Number(f.get("dailyRate")),pieceworkRate:Number(f.get("pieceworkRate")),pieceworkUnit:f.get("pieceworkUnit").trim()||"unit",
-   status:f.get("status"),updatedAt:serverTimestamp()};
-  if(!data.name||data.dailyRate<0||data.pieceworkRate<0){alert("Periksa nama dan nominal tarif.");return}
-  const btn=ev.target.querySelector('button[type="submit"]');btn.disabled=true;
-  try{
-   if(e.id) await updateDoc(doc(db,"employees",e.id),data);
-   else await addDoc(collection(db,"employees"),{...data,createdAt:serverTimestamp()});
-   await loadEmployees();renderEmployees();alert("Data pegawai berhasil disimpan.");
-  }catch(err){console.error(err);alert("Gagal menyimpan. Periksa koneksi dan Firestore Rules.")}
-  finally{btn.disabled=false}
- };
-}
-async function removeEmployee(id){
- const e=employeeCache.find(x=>x.id===id);if(!e||!confirm(`Hapus data pegawai ${e.name}?`))return;
- try{await deleteDoc(doc(db,"employees",id));await loadEmployees();renderEmployeeRows()}
- catch(err){console.error(err);alert("Gagal menghapus data.")}
-}
+/* ABSENSI */
+async function renderAttendance(){$("content").innerHTML=`<h2>Absensi Pegawai</h2><p class="muted">Satu catatan per pegawai per tanggal. Input ulang pada tanggal yang sama akan memperbarui catatan tersebut.</p><button class="primary" id="newAtt">+ Input Absensi</button><div class="grid"><div><label>Filter tanggal</label><input id="attDate" type="date" value="${today()}"></div><div><label>Cari nama pegawai</label><input id="attSearch" placeholder="Nama pegawai"></div></div><div id="attForm"></div><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Pegawai</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="attRows"></tbody></table></div>`;$("newAtt").onclick=()=>attendanceForm();$("attDate").onchange=drawAttendance;$("attSearch").oninput=drawAttendance;try{await loadAttendance();updateCounts();drawAttendance()}catch(e){alert("Gagal memuat absensi. Periksa Firestore Rules.");console.error(e)}}
+function attendanceForm(a={}){const active=employees.filter(e=>e.status!=="Nonaktif");if(!active.length){alert("Tambahkan pegawai aktif terlebih dahulu.");return}
+const opts=active.map(e=>`<option value="${e.id}" ${a.employeeId===e.id?"selected":""}>${esc(e.name)}</option>`).join("");
+$("attForm").innerHTML=`<div class="formbox"><h3>${a.id?"Edit":"Input"} Absensi</h3><form id="af"><div class="grid">
+<div><label>Tanggal *</label><input name="date" type="date" required value="${esc(a.date||today())}"></div><div><label>Pegawai *</label><select name="employeeId" required>${opts}</select></div>
+<div><label>Status *</label><select name="status">${["Hadir","Terlambat","Izin","Sakit","Alpa"].map(s=>`<option ${a.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+<div><label>Jam masuk</label><input name="checkIn" type="time" value="${esc(a.checkIn||"")}"></div><div><label>Jam pulang</label><input name="checkOut" type="time" value="${esc(a.checkOut||"")}"></div><div><label>Keterangan</label><input name="notes" value="${esc(a.notes||"")}"></div></div>
+<div class="actions"><button class="primary">Simpan Absensi</button><button type="button" class="secondary" id="cancelAtt">Batal</button></div></form></div>`;
+$("cancelAtt").onclick=()=>$("attForm").innerHTML="";
+$("af").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target),emp=employees.find(e=>e.id===f.get("employeeId"));if(!emp)return alert("Pegawai tidak ditemukan.");
+const date=f.get("date"),employeeId=f.get("employeeId"),data={date,employeeId,employeeName:emp.name,status:f.get("status"),checkIn:f.get("checkIn"),checkOut:f.get("checkOut"),notes:f.get("notes").trim(),updatedAt:serverTimestamp()};
+try{const id=employeeId+"_"+date;await setDoc(doc(db,"attendance",id),{...data,...(!a.id?{createdAt:serverTimestamp()}:{})},{merge:true});await loadAttendance();updateCounts();drawAttendance();$("attForm").innerHTML="";alert("Absensi berhasil disimpan.")}catch(err){console.error(err);alert("Gagal menyimpan absensi. Periksa koneksi/Rules.")}}}
+function drawAttendance(){if(!$("attRows"))return;const date=$("attDate").value,q=$("attSearch").value.toLowerCase(),list=attendances.filter(a=>a.date===date&&(a.employeeName||"").toLowerCase().includes(q)).sort((a,b)=>(a.employeeName||"").localeCompare(b.employeeName||""));$("attRows").innerHTML=list.map(a=>`<tr><td>${esc(a.date)}</td><td>${esc(a.employeeName)}</td><td>${esc(a.status)}</td><td>${esc(a.checkIn||"-")}</td><td>${esc(a.checkOut||"-")}</td><td>${esc(a.notes||"-")}</td><td><button class="secondary" data-ae="${a.id}">Edit</button> <button class="danger" data-ad="${a.id}">Hapus</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada absensi pada tanggal ini.</td></tr>';document.querySelectorAll("[data-ae]").forEach(b=>b.onclick=()=>attendanceForm(attendances.find(a=>a.id===b.dataset.ae)));document.querySelectorAll("[data-ad]").forEach(b=>b.onclick=()=>deleteAttendance(b.dataset.ad))}
+async function deleteAttendance(id){if(!confirm("Hapus catatan absensi ini?"))return;try{await deleteDoc(doc(db,"attendance",id));await loadAttendance();updateCounts();drawAttendance()}catch(e){alert("Gagal menghapus absensi.")}}
 </script>
-<script>
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.error))}
-</script>
-</body>
-</html>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.error));</script>
+</body></html>
