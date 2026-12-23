@@ -98,8 +98,8 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 <div class="right"><h2>Daftar Input Pegawai</h2><span class="pill" id="employeeCount">0 pegawai</span></div>
 <div class="tablewrap">
 <table><thead><tr>
-<th>Nama Pegawai</th><th>Status</th><th>Jam Masuk</th><th>Harian (Rp)</th><th>Jumlah Borongan</th><th>Tarif Borongan (Rp)</th><th>Lembur (jam)</th><th>Terlambat (menit)</th><th>Potongan Telat (Rp)</th><th>Total (Rp)</th>
-</tr></thead><tbody id="attendanceRows"><tr><td colspan="10">Memuat data pegawai...</td></tr></tbody></table>
+<th>Nama Pegawai</th><th>Status Absensi</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Harian (Rp)</th><th>Jumlah Borongan</th><th>Tarif Borongan (Rp)</th><th>Lembur (jam)</th><th>Terlambat (menit)</th><th>Potongan Telat (Rp)</th><th>Total (Rp)</th><th>Catatan</th>
+</tr></thead><tbody id="attendanceRows"><tr><td colspan="12">Memuat data pegawai...</td></tr></tbody></table>
 </div>
 </div>
 
@@ -122,6 +122,9 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 <input type="hidden" id="editEmployeeId">
 <div class="grid">
 <div class="field"><label>Nama pegawai</label><input id="empName" placeholder="Nama lengkap"></div>
+<div class="field"><label>Alamat</label><textarea id="empAddress" rows="2" placeholder="Alamat lengkap pegawai"></textarea></div>
+<div class="field"><label>Nomor HP / WhatsApp</label><input id="empPhone" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+<div class="field"><label>Bidang pekerjaan</label><input id="empField" placeholder="Contoh: potong, serut, ikat, packing"></div>
 <div class="field"><label>Jenis kelamin</label><select id="empGender"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
 <div class="field"><label>Tarif harian (Rp)</label><input id="empDaily" type="number" min="0" value="0"></div>
 <div class="field"><label>Tarif borongan per satuan (Rp)</label><input id="empPieceRate" type="number" min="0" value="0"></div>
@@ -129,7 +132,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 </div>
 <div class="actions"><button id="saveEmployee" class="green">Simpan Pegawai</button><button id="cancelEdit" class="secondary">Batal</button></div>
 </div>
-<div class="card"><h2>Daftar Pegawai</h2><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Jenis Kelamin</th><th>Tarif Harian</th><th>Tarif Borongan</th><th>Satuan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="employeeRows"></tbody></table></div></div>
+<div class="card"><h2>Daftar Pegawai</h2><div class="tablewrap"><table><thead><tr><th>Nama</th><th>Alamat</th><th>Nomor HP</th><th>Bidang</th><th>Jenis Kelamin</th><th>Tarif Harian</th><th>Tarif Borongan</th><th>Satuan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="employeeRows"></tbody></table></div></div>
 </section>
 
 <section id="attendanceHistoryView" class="hidden">
@@ -141,7 +144,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 <div class="field"><label>Petunjuk</label><div class="muted">Tekan Edit untuk memuat absensi tanggal tersebut ke formulir penggajian. Setelah diperbaiki, tekan Simpan Semua Pegawai.</div></div>
 </div>
 <div class="actions no-print"><button id="loadHistoryBtn" class="secondary">Tampilkan Riwayat</button></div>
-<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Status</th><th>Jam Masuk</th><th>Lembur</th><th>Potongan</th><th>Total</th><th class="no-print">Aksi</th></tr></thead><tbody id="historyRows"><tr><td colspan="8">Pilih bulan untuk melihat riwayat.</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Status</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Lembur</th><th>Potongan</th><th>Total</th><th class="no-print">Aksi</th></tr></thead><tbody id="historyRows"><tr><td colspan="9">Pilih bulan untuk melihat riwayat.</td></tr></tbody></table></div>
 </div>
 </section>
 </section>
@@ -219,18 +222,19 @@ function renderAttendanceRows(){
  const tbody=$("attendanceRows");
  const active=employees.filter(e=>e.active!==false);
  $("employeeCount").textContent=`${active.length} pegawai`;
- if(!active.length){tbody.innerHTML='<tr><td colspan="10">Belum ada pegawai aktif. Tambahkan di menu Data Pegawai.</td></tr>';return;}
+ if(!active.length){tbody.innerHTML='<tr><td colspan="12">Belum ada pegawai aktif. Tambahkan di menu Data Pegawai.</td></tr>';return;}
  const date=$("workDate").value;
  tbody.innerHTML=active.map(e=>{
   const old=attendanceCache.find(a=>a.employeeId===e.id&&a.tanggal===date)||{};
-  const status=old.status||"Hadir", time=old.jamMasuk||"08:00";
+  const status=old.status||"Hadir", time=old.jamMasuk||"07:30";
   const qty=old.pieceworkQty??old.jumlah??0, overtime=old.overtimeHours??0;
   const late=lateMinutesFromTime(time), deduction=old.lateDeduction??lateDeductionFor(e,time);
   const total=(status==="Hadir"||status==="Terlambat"?Number(e.dailyRate||0):0)+Number(qty)*Number(e.pieceworkRate||0)+Number(overtime)*Number($("overtimeRate").value||0)-Number(deduction);
   return `<tr data-employee="${escapeHtml(e.id)}">
-  <td><span class="employee">${escapeHtml(e.nama)}</span><span class="small">Harian ${rupiah(e.dailyRate)} · Borongan ${rupiah(e.pieceworkRate)}/${escapeHtml(e.pieceworkUnit||"unit")}</span></td>
+  <td><span class="employee">${escapeHtml(e.nama)}</span><span class="small">${escapeHtml(e.bidang||"Bidang belum diisi")} · ${escapeHtml(e.noHp||"No. HP belum diisi")}</span><span class="small">Harian ${rupiah(e.dailyRate)} · Borongan ${rupiah(e.pieceworkRate)}/${escapeHtml(e.pieceworkUnit||"unit")}</span></td>
   <td><select data-field="status"><option ${status==="Hadir"?"selected":""}>Hadir</option><option ${status==="Terlambat"?"selected":""}>Terlambat</option><option ${status==="Izin"?"selected":""}>Izin</option><option ${status==="Sakit"?"selected":""}>Sakit</option><option ${status==="Alpa"?"selected":""}>Alpa</option></select></td>
   <td><input data-field="jamMasuk" type="time" value="${escapeHtml(time)}"></td>
+  <td><input data-field="jamPulang" type="time" value="${escapeHtml(old.jamPulang||"")}"></td>
   <td>${rupiah((status==="Hadir"||status==="Terlambat")?e.dailyRate:0)}</td>
   <td><input data-field="pieceworkQty" type="number" min="0" step="any" value="${escapeHtml(qty)}"></td>
   <td>${rupiah(e.pieceworkRate||0)}</td>
@@ -238,6 +242,7 @@ function renderAttendanceRows(){
   <td><b class="lateDisplay">${late}</b></td>
   <td><b class="deductDisplay">${rupiah(deduction)}</b></td>
   <td><b class="totalDisplay">${rupiah(Math.max(0,total))}</b></td>
+  <td><input data-field="catatan" type="text" placeholder="Catatan..." value="${escapeHtml(old.catatan||"")}"></td>
   </tr>`;
  }).join("");
  tbody.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",updateRowDisplays));
@@ -287,9 +292,9 @@ async function saveAll(){
 }
 function renderEmployeeTable(){
  $("employeeRows").innerHTML=employees.map(e=>`<tr>
- <td>${escapeHtml(e.nama)}</td><td>${escapeHtml(e.gender||"Laki-laki")}</td><td>${rupiah(e.dailyRate)}</td><td>${rupiah(e.pieceworkRate)}</td><td>${escapeHtml(e.pieceworkUnit||"-")}</td>
+ <td>${escapeHtml(e.nama)}</td><td>${escapeHtml(e.alamat||"-")}</td><td>${escapeHtml(e.noHp||"-")}</td><td>${escapeHtml(e.bidang||"-")}</td><td>${escapeHtml(e.gender||"Laki-laki")}</td><td>${rupiah(e.dailyRate)}</td><td>${rupiah(e.pieceworkRate)}</td><td>${escapeHtml(e.pieceworkUnit||"-")}</td>
  <td>${e.active===false?"Nonaktif":"Aktif"}</td>
- <td><button class="secondary" data-edit="${escapeHtml(e.id)}">Edit</button> <button class="secondary" data-toggle="${escapeHtml(e.id)}">${e.active===false?"Aktifkan":"Nonaktifkan"}</button> <button class="danger" data-delete-employee="${escapeHtml(e.id)}">Hapus</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada pegawai.</td></tr>';
+ <td><button class="secondary" data-edit="${escapeHtml(e.id)}">Edit</button> <button class="secondary" data-toggle="${escapeHtml(e.id)}">${e.active===false?"Aktifkan":"Nonaktifkan"}</button> <button class="danger" data-delete-employee="${escapeHtml(e.id)}">Hapus</button></td></tr>`).join("")||'<tr><td colspan="10">Belum ada pegawai.</td></tr>';
  $("employeeRows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editEmployee(b.dataset.edit));
  $("employeeRows").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>toggleEmployee(b.dataset.toggle));
  $("employeeRows").querySelectorAll("[data-delete-employee]").forEach(b=>b.onclick=()=>deleteEmployee(b.dataset.deleteEmployee));
@@ -305,7 +310,7 @@ async function deleteEmployee(id){
 async function saveEmployee(){
  const id=$("editEmployeeId").value, nama=$("empName").value.trim();
  if(!nama){alert("Nama pegawai wajib diisi.");return;}
- const data={nama,gender:$("empGender").value,dailyRate:Number($("empDaily").value)||0,pieceworkRate:Number($("empPieceRate").value)||0,pieceworkUnit:$("empUnit").value.trim()||"unit",active:true};
+ const data={nama,alamat:$("empAddress").value.trim(),noHp:$("empPhone").value.trim(),bidang:$("empField").value.trim(),gender:$("empGender").value,dailyRate:Number($("empDaily").value)||0,pieceworkRate:Number($("empPieceRate").value)||0,pieceworkUnit:$("empUnit").value.trim()||"unit",active:true};
  try{
   if(id){const old=employees.find(e=>e.id===id);data.active=old?.active!==false;await updateDoc(doc(db,"employees",id),data);}
   else await addDoc(collection(db,"employees"),data);
@@ -314,10 +319,10 @@ async function saveEmployee(){
 }
 function editEmployee(id){
  const e=employees.find(x=>x.id===id);if(!e)return;
- $("editEmployeeId").value=id;$("empName").value=e.nama||"";$("empGender").value=e.gender||"Laki-laki";$("empDaily").value=e.dailyRate||0;$("empPieceRate").value=e.pieceworkRate||0;$("empUnit").value=e.pieceworkUnit||"unit";
+ $("editEmployeeId").value=id;$("empName").value=e.nama||"";$("empAddress").value=e.alamat||"";$("empPhone").value=e.noHp||"";$("empField").value=e.bidang||"";$("empGender").value=e.gender||"Laki-laki";$("empDaily").value=e.dailyRate||0;$("empPieceRate").value=e.pieceworkRate||0;$("empUnit").value=e.pieceworkUnit||"unit";
  window.scrollTo({top:0,behavior:"smooth"});
 }
-function clearEmployeeForm(){$("editEmployeeId").value="";$("empName").value="";$("empGender").value="Laki-laki";$("empDaily").value=0;$("empPieceRate").value=0;$("empUnit").value="";}
+function clearEmployeeForm(){$("editEmployeeId").value="";$("empName").value="";$("empAddress").value="";$("empPhone").value="";$("empField").value="";$("empGender").value="Laki-laki";$("empDaily").value=0;$("empPieceRate").value=0;$("empUnit").value="";}
 async function toggleEmployee(id){
  const e=employees.find(x=>x.id===id);if(!e)return;
  if(!confirm(`${e.active===false?"Aktifkan":"Nonaktifkan"} ${e.nama}?`))return;
@@ -332,10 +337,10 @@ async function loadHistory(){
   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.tanggal.localeCompare(a.tanggal)||String(a.nama||"").localeCompare(String(b.nama||"")));
   $("historyRows").innerHTML=rows.map(a=>`<tr>
    <td>${escapeHtml(a.tanggal||"-")}</td><td>${escapeHtml(a.nama||"-")}</td><td>${escapeHtml(a.status||"-")}</td>
-   <td>${escapeHtml(a.jamMasuk||"-")}</td><td>${Number(a.overtimeHours||0)} jam</td>
+   <td>${escapeHtml(a.jamMasuk||"-")}</td><td>${escapeHtml(a.jamPulang||"-")}</td><td>${Number(a.overtimeHours||0)} jam</td>
    <td>${rupiah(a.lateDeduction||0)}</td><td><b>${rupiah(a.total||0)}</b></td>
    <td class="no-print"><button class="secondary" data-history-edit="${escapeHtml(a.tanggal)}">Edit</button> <button class="danger" data-history-delete="${escapeHtml(a.id)}">Hapus</button></td>
-  </tr>`).join("")||'<tr><td colspan="8">Belum ada absensi pada bulan ini.</td></tr>';
+  </tr>`).join("")||'<tr><td colspan="9">Belum ada absensi pada bulan ini.</td></tr>';
   $("historyRows").querySelectorAll("[data-history-edit]").forEach(b=>b.onclick=async()=>{
    $("workDate").value=b.dataset.historyEdit;
    await loadAttendance();
