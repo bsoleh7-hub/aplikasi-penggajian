@@ -6,167 +6,212 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123b70">
 <title>Manajemen Usaha</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#1c2940}
-header{background:#123b70;color:white;padding:20px;font-size:20px;font-weight:bold}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f2f5fa;
+ color:#1c2940
+}
+header{
+ background:#123b70;
+ color:white;
+ padding:20px;
+ font-size:20px;
+ font-weight:bold
+}
 main{padding:18px;max-width:900px;margin:auto}
 h2{font-size:19px}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:white;padding:17px;border-radius:12px;box-shadow:0 2px 8px #00000010}
+.card{
+ background:white;padding:17px;border-radius:12px;
+ box-shadow:0 2px 8px #00000010
+}
 .card small{color:#65738a}
 .card strong{display:block;font-size:21px;margin-top:9px}
 nav{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}
-nav button{border:0;border-radius:10px;background:white;padding:16px 8px;color:#123b70;font-weight:bold;box-shadow:0 2px 6px #00000010}
+nav button{
+ border:0;border-radius:10px;background:white;padding:16px 8px;
+ color:#123b70;font-weight:bold;box-shadow:0 2px 6px #00000010
+}
 button:active{background:#dceaff}
 #content{background:white;padding:18px;margin-top:18px;border-radius:12px}
-input,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd3df;border-radius:8px}
-.action{background:#123b70;color:white;border:0;padding:12px;border-radius:8px;width:100%}
-@media(min-width:650px){nav{grid-template-columns:repeat(4,1fr)}}
+input{
+ width:100%;padding:12px;margin:7px 0 14px;
+ border:1px solid #ccd3df;border-radius:8px
+}
+.action{
+ background:#123b70;color:white;border:0;
+ padding:12px;border-radius:8px;width:100%
+}
+#loginPage{
+ max-width:400px;margin:60px auto;padding:25px;
+ background:white;border-radius:12px;color:#222;
+ box-shadow:0 2px 12px #00000015
+}
+#loginPage h2{color:#123b70}
+#logoutButton{
+ margin-top:20px;background:#b42318;color:white;
+ padding:12px;border:0;border-radius:8px
+}
+@media(min-width:650px){
+ nav{grid-template-columns:repeat(4,1fr)}
+}
 </style>
 </head>
+
 <body>
 
+<!-- HALAMAN LOGIN -->
+<div id="loginPage">
+ <h2>Login Aplikasi Penggajian</h2>
+
+ <input id="emailLogin" type="email"
+ placeholder="Email" autocomplete="username">
+
+ <input id="passwordLogin" type="password"
+ placeholder="Password" autocomplete="current-password">
+
+ <button id="btnLogin" class="action">Masuk</button>
+
+ <p id="loginMessage"></p>
+</div>
+
+<!-- DASHBOARD -->
 <div id="appContent" style="display:none;">
 
-
 <header>🏢 MANAJEMEN USAHA</header>
+
 <main>
 <h2>Dashboard</h2>
-<div class="cards">
-<div class="card"><small>Total Pegawai</small><strong>0</strong></div>
-<div class="card"><small>Total Penggajian</small><strong>Rp 0</strong></div>
-<div class="card"><small>Penjualan</small><strong>Rp 0</strong></div>
-<div class="card"><small>Pengeluaran</small><strong>Rp 0</strong></div>
-</div>
-<h2>Menu Utama</h2>
-<nav>
-<button onclick="menu('pegawai')">👥 Pegawai</button>
-<button onclick="menu('absensi')">📋 Absensi</button>
-<button onclick="menu('harian')">💰 Gaji Harian</button>
-<button onclick="menu('borongan')">📦 Gaji Borongan</button>
-<button onclick="menu('lembur')">⏱️ Lemburan</button>
-<button onclick="menu('penjualan')">🛒 Penjualan</button>
-<button onclick="menu('pengeluaran')">💸 Pengeluaran</button>
-<button onclick="menu('laporan')">📊 Laporan</button>
-</nav>
-<div id="content">
-<h2>Selamat Datang</h2>
-<p>Sistem manajemen usaha dan penggajian pegawai.</p>
-</div>
-</main>
 
+<div class="cards">
+ <div class="card"><small>Total Pegawai</small><strong>0</strong></div>
+ <div class="card"><small>Total Penggajian</small><strong>Rp 0</strong></div>
+ <div class="card"><small>Penjualan</small><strong>Rp 0</strong></div>
+ <div class="card"><small>Pengeluaran</small><strong>Rp 0</strong></div>
+</div>
+
+<h2>Menu Utama</h2>
+
+<nav>
+ <button onclick="menu('pegawai')">👥 Pegawai</button>
+ <button onclick="menu('absensi')">📋 Absensi</button>
+ <button onclick="menu('harian')">💰 Gaji Harian</button>
+ <button onclick="menu('borongan')">📦 Gaji Borongan</button>
+ <button onclick="menu('lembur')">⏱️ Lemburan</button>
+ <button onclick="menu('penjualan')">🛒 Penjualan</button>
+ <button onclick="menu('pengeluaran')">💸 Pengeluaran</button>
+ <button onclick="menu('laporan')">📊 Laporan</button>
+</nav>
+
+<div id="content">
+ <h2>Selamat Datang</h2>
+ <p>Sistem manajemen usaha dan penggajian pegawai.</p>
+</div>
+
+<button id="logoutButton">Keluar</button>
+</main>
 </div>
 
 <script>
 function menu(n){
-let judul={
-pegawai:"Data Pegawai",
-absensi:"Absensi Pegawai",
-harian:"Penggajian Harian",
-borongan:"Penggajian Borongan",
-lembur:"Data Lemburan",
-penjualan:"Data Penjualan",
-pengeluaran:"Data Pengeluaran",
-laporan:"Laporan Bulanan"
-};
-document.getElementById("content").innerHTML=
-"<h2>"+judul[n]+"</h2><p>Modul "+judul[n]+" akan kita bangun pada tahap berikutnya.</p>";
+ const judul={
+  pegawai:"Data Pegawai",
+  absensi:"Absensi Pegawai",
+  harian:"Penggajian Harian",
+  borongan:"Penggajian Borongan",
+  lembur:"Data Lemburan",
+  penjualan:"Data Penjualan",
+  pengeluaran:"Data Pengeluaran",
+  laporan:"Laporan Bulanan"
+ };
+
+ document.getElementById("content").innerHTML=
+ "<h2>"+judul[n]+"</h2><p>Modul "+judul[n]+" akan kita bangun pada tahap berikutnya.</p>";
 }
 </script>
+
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-  import { getAuth } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
-  import { getFirestore } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
-import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
-  const firebaseConfig = {
-    GANTI_DENGAN_KONFIGURASI_FIREBASE_KAMU
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyCEurNHW2V5eR2eFc8TmucwuqVk6i1IhB4",
-  authDomain: "penggajian-usaha.firebaseapp.com",
-  projectId: "penggajian-usaha",
-  storageBucket: "penggajian-usaha.firebasestorage.app",
-  messagingSenderId: "245329658443",
-  appId: "1:245329658443:web:95f9fe14af45a7395703ce",
-  measurementId: "G-69Q2ENN8X4"
-};
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-document.getElementById("btnLogin").addEventListener("click", async () => {
-  const email = document.getElementById("emailLogin").value;
-  const password = document.getElementById("passwordLogin").value;
-  const pesan = document.getElementById("loginMessage");
-
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-    pesan.textContent = "Login berhasil!";
-    pesan.style.color = "green";
-  } catch (error) {
-    pesan.textContent = "Login gagal: " + error.message;
-    pesan.style.color = "red";
-  }
-});
-
-onAuthStateChanged(auth, (user) => {
-  const login = document.getElementById("loginPage");
-  const dashboard = document.getElementById("appContent");
-
-  if (user) {
-    login.style.display = "none";
-    dashboard.style.display = "block";
-  } else {
-    login.style.display = "block";
-    dashboard.style.display = "none";
-  }
-});
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
 
 import {
-  signInWithEmailAndPassword
+ getAuth,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
-document.getElementById("btnLogin").addEventListener("click", async () => {
-  const email = document.getElementById("emailLogin").value;
-  const password = document.getElementById("passwordLogin").value;
-  const pesan = document.getElementById("loginMessage");
+const firebaseConfig = {
+ apiKey: "AIzaSyCEurNHW2V5eR2eFc8TmucwuqVk6i1IhB4",
+ authDomain: "penggajian-usaha.firebaseapp.com",
+ projectId: "penggajian-usaha",
+ storageBucket: "penggajian-usaha.firebasestorage.app",
+ messagingSenderId: "245329658443",
+ appId: "1:245329658443:web:95f9fe14af45a7395703ce",
+ measurementId: "G-69Q2ENN8X4"
+};
 
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 
-document.getElementById("loginPage").style.display = "none";
-document.getElementById("appContent").style.display = "block";
+const loginPage = document.getElementById("loginPage");
+const dashboard = document.getElementById("appContent");
+const loginButton = document.getElementById("btnLogin");
+const message = document.getElementById("loginMessage");
 
-pesan.textContent = "Login berhasil!";
-pesan.style.color = "green";
+loginButton.addEventListener("click", async () => {
 
-    pesan.textContent = "Login berhasil!";
-    pesan.style.color = "green";
-  } catch (error) {
-    pesan.textContent = "Login gagal: " + error.message;
-    pesan.style.color = "red";
-  }
+ const email = document.getElementById("emailLogin").value.trim();
+ const password = document.getElementById("passwordLogin").value;
+
+ if(!email || !password){
+  message.textContent = "Email dan password wajib diisi.";
+  message.style.color = "red";
+  return;
+ }
+
+ loginButton.disabled = true;
+ message.textContent = "Sedang memeriksa akun...";
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+  message.textContent = "Login berhasil!";
+  message.style.color = "green";
+ }catch(error){
+  message.textContent = "Login gagal: " + error.message;
+  message.style.color = "red";
+ }finally{
+  loginButton.disabled = false;
+ }
+
 });
 
+document.getElementById("logoutButton").addEventListener("click", async()=>{
+ try{
+  await signOut(auth);
+ }catch(error){
+  alert("Gagal keluar: " + error.message);
+ }
+});
 
-  console.log("Firebase berhasil terhubung!");
+onAuthStateChanged(auth,(user)=>{
+ if(user){
+  loginPage.style.display = "none";
+  dashboard.style.display = "block";
+ }else{
+  loginPage.style.display = "block";
+  dashboard.style.display = "none";
+ }
+});
+
+console.log("Firebase berhasil diinisialisasi.");
+
 </script>
-
-
-<div id="loginPage" style="display:block;max-width:400px;margin:60px auto;padding:25px;background:white;border-radius:12px;color:#222;">
-  <h2>Login Aplikasi Penggajian</h2>
-  <input id="emailLogin" type="email" placeholder="Email" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
-  <input id="passwordLogin" type="password" placeholder="Password" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
-  <button id="btnLogin" style="width:100%;padding:12px;background:#1677ff;color:white;border:0;border-radius:8px;">Masuk</button>
-  <p id="loginMessage"></p>
-</div>
-
-
 
 </body>
 </html>
