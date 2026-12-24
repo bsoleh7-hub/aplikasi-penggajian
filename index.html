@@ -170,28 +170,13 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 
 <section id="employeeLoginPanel" class="card login hidden">
 <h2>Login Pegawai</h2>
-<p class="muted">Masukkan nomor HP terdaftar dan PIN pribadi 6 digit.</p>
+<p class="muted">Masukkan nomor HP terdaftar dan PIN 6 digit yang diberikan admin.</p>
 <div class="field"><label>Nomor HP</label><input id="employeePhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></div>
 <div class="field" style="margin-top:10px"><label>PIN 6 digit</label><input id="employeePin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="Masukkan PIN"></div>
 <div class="actions"><button id="employeePinLoginBtn" class="green">Masuk dengan PIN</button></div>
 <p id="employeeLoginMsg" class="muted"></p>
-<div class="card" style="margin-top:18px;background:#f7f9fc;box-shadow:none">
- <h3>Belum punya PIN?</h3><p class="muted">Aktivasi pertama kali dengan verifikasi nomor HP melalui SMS. Setelah PIN dibuat, login berikutnya tidak perlu OTP lagi.</p>
- <div id="recaptcha-container"></div>
- <div class="actions"><button id="sendOtpBtn" class="secondary">Verifikasi Nomor HP (Kirim OTP)</button></div>
- <div class="field" style="margin-top:10px"><label>Kode OTP SMS</label><input id="employeeOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Masukkan 6 digit kode"></div>
- <div class="actions"><button id="verifyOtpBtn">Verifikasi &amp; Lanjut Buat PIN</button></div>
-</div>
+<p class="muted">Belum memiliki PIN? Hubungi admin untuk dibuatkan PIN akses.</p>
 <div class="login-switch"><span>Login sebagai admin?</span> <button type="button" id="openAdminLogin" class="secondary">Kembali ke Login Admin</button></div>
-</section>
-
-<section id="employeePinSetupPanel" class="card login hidden">
-<h2>Buat PIN Pegawai</h2>
-<p class="muted">Nomor HP berhasil diverifikasi. Buat PIN pribadi 6 digit untuk login berikutnya.</p>
-<div class="field"><label>PIN baru (6 digit)</label><input id="newEmployeePin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Buat PIN"></div>
-<div class="field" style="margin-top:10px"><label>Ulangi PIN</label><input id="confirmEmployeePin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Ulangi PIN"></div>
-<div class="actions"><button id="saveEmployeePinBtn" class="green">Simpan PIN &amp; Masuk Portal</button></div>
-<p id="employeePinSetupMsg" class="muted"></p>
 </section>
 
 <section id="employeePortal" class="portal hidden">
@@ -336,7 +321,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, RecaptchaVerifier, signInWithPhoneNumber, linkWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -352,6 +337,9 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+// Auth khusus untuk membuat akun pegawai tanpa mengeluarkan admin dari sesi.
+const employeeAuthApp = initializeApp(firebaseConfig, "employeeProvisioning");
+const employeeAuth = getAuth(employeeAuthApp);
 const $ = id => document.getElementById(id);
 const rupiah = n => "Rp" + (Number(n)||0).toLocaleString("id-ID");
 const today = new Date();
@@ -364,7 +352,7 @@ syncPeriodDisplays();
 let employees = [], attendanceCache = [], currentUser = null, activeTab = "payrollView";
 let unsubEmployees = null, unsubAttendance = null;
 let rowValues = {};
-let recaptchaVerifier = null, otpConfirmation = null, linkedEmployee = null;
+let linkedEmployee = null;
 
 function msg(el, text, isError=false){ $(el).textContent=text; $(el).style.color=isError?"#b83232":"#138a55"; }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -492,8 +480,9 @@ function renderEmployeeTable(){
  $("employeeRows").innerHTML=employees.map(e=>`<tr>
  <td>${escapeHtml(e.nama)}</td><td>${escapeHtml(e.alamat||"-")}</td><td>${escapeHtml(e.noHp||"-")}</td><td>${escapeHtml(e.bidang||"-")}</td><td>${escapeHtml(e.gender||"Laki-laki")}</td><td>${rupiah(e.dailyRate)}</td><td>${rupiah(e.pieceworkRate)}</td><td>${escapeHtml(e.pieceworkUnit||"-")}</td>
  <td>${e.active===false?"Nonaktif":"Aktif"}</td>
- <td><button class="secondary" data-edit="${escapeHtml(e.id)}">Edit</button> <button class="secondary" data-toggle="${escapeHtml(e.id)}">${e.active===false?"Aktifkan":"Nonaktifkan"}</button> <button class="danger" data-delete-employee="${escapeHtml(e.id)}">Hapus</button></td></tr>`).join("")||'<tr><td colspan="10">Belum ada pegawai.</td></tr>';
+ <td><button class="secondary" data-edit="${escapeHtml(e.id)}">Edit</button> <button class="green" data-set-pin="${escapeHtml(e.id)}">${e.authUid?"Atur PIN":"Buat PIN"}</button> <button class="secondary" data-toggle="${escapeHtml(e.id)}">${e.active===false?"Aktifkan":"Nonaktifkan"}</button> <button class="danger" data-delete-employee="${escapeHtml(e.id)}">Hapus</button></td></tr>`).join("")||'<tr><td colspan="10">Belum ada pegawai.</td></tr>';
  $("employeeRows").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editEmployee(b.dataset.edit));
+ $("employeeRows").querySelectorAll("[data-set-pin]").forEach(b=>b.onclick=()=>createEmployeePin(b.dataset.setPin));
  $("employeeRows").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>toggleEmployee(b.dataset.toggle));
  $("employeeRows").querySelectorAll("[data-delete-employee]").forEach(b=>b.onclick=()=>deleteEmployee(b.dataset.deleteEmployee));
 }
@@ -676,41 +665,47 @@ function normalizePhone(phone){
  return p;
 }
 function employeeLoginEmail(phone){
- // Alias email deterministik untuk menghubungkan nomor HP ke autentikasi PIN Firebase.
- return "pegawai-"+normalizePhone(phone).replace(/\D/g,"")+"@login.pendekarjaya.app";
-}
-function hasEmployeePin(user){
- return !!user?.providerData?.some(p=>p.providerId==="password");
+ return "pegawai-"+normalizePhone(phone).replace(/\\D/g,"")+"@login.pendekarjaya.app";
 }
 async function loginEmployeeWithPin(){
  const phone=normalizePhone($("employeePhone").value);
  const pin=$("employeePin").value.trim();
- if(!/^\+62\d{8,13}$/.test(phone)){msg("employeeLoginMsg","Nomor HP tidak valid. Contoh: 081234567890.",true);return;}
- if(!/^\d{6}$/.test(pin)){msg("employeeLoginMsg","PIN harus terdiri dari 6 angka.",true);return;}
+ if(!/^\\+62\\d{8,13}$/.test(phone)){msg("employeeLoginMsg","Nomor HP tidak valid. Contoh: 081234567890.",true);return;}
+ if(!/^\\d{6}$/.test(pin)){msg("employeeLoginMsg","PIN harus terdiri dari 6 angka.",true);return;}
  try{
   msg("employeeLoginMsg","Memeriksa nomor HP dan PIN...");
   await signInWithEmailAndPassword(auth,employeeLoginEmail(phone),pin);
  }catch(e){
-  msg("employeeLoginMsg",e.code==="auth/invalid-credential"?"Nomor HP atau PIN salah. Jika belum punya PIN, lakukan aktivasi OTP.":"Login gagal: "+e.message,true);
+  msg("employeeLoginMsg",e.code==="auth/invalid-credential"?"Nomor HP atau PIN salah, atau akun pegawai belum dibuat admin.":"Login gagal: "+e.message,true);
  }
 }
-async function saveEmployeePin(){
- const pin=$("newEmployeePin").value.trim(), confirm=$("confirmEmployeePin").value.trim();
- const user=auth.currentUser;
- if(!user){msg("employeePinSetupMsg","Sesi verifikasi tidak ditemukan. Silakan ulangi OTP.",true);return;}
- if(!/^\d{6}$/.test(pin)){msg("employeePinSetupMsg","PIN harus tepat 6 angka.",true);return;}
- if(pin!==confirm){msg("employeePinSetupMsg","Konfirmasi PIN tidak sama.",true);return;}
- const phone=user.phoneNumber;
- if(!phone){msg("employeePinSetupMsg","Nomor HP akun tidak ditemukan.",true);return;}
+async function createEmployeePin(id){
+ const e=employees.find(x=>x.id===id);
+ if(!e)return;
+ if(e.authUid && !confirm("Pegawai ini sudah memiliki tautan akun sebelumnya. Buat akun PIN baru dan ganti tautan login pegawai ini?"))return;
+ const phone=normalizePhone(e.noHp||"");
+ if(!/^\\+62\\d{8,13}$/.test(phone)){
+  alert("Nomor HP pegawai belum valid. Edit data pegawai dan isi nomor HP yang benar, contoh 081234567890.");
+  return;
+ }
+ const pin=prompt("Buat PIN 6 angka untuk "+e.nama+". Berikan PIN ini kepada pegawai:");
+ if(pin===null)return;
+ if(!/^\\d{6}$/.test(pin)){alert("PIN harus tepat 6 angka.");return;}
+ const confirmPin=prompt("Ulangi PIN 6 angka:");
+ if(confirmPin===null)return;
+ if(pin!==confirmPin){alert("PIN tidak sama. Silakan ulangi.");return;}
+ if(!confirm("Buat akun login untuk "+e.nama+" dengan nomor "+e.noHp+"?"))return;
  try{
-  msg("employeePinSetupMsg","Menyimpan PIN dengan aman...");
-  const credential=EmailAuthProvider.credential(employeeLoginEmail(phone),pin);
-  await linkWithCredential(user,credential);
-  await user.reload();
-  $("employeePinSetupPanel").classList.add("hidden");
-  await checkEmployeePortal(auth.currentUser||user);
- }catch(e){
-  msg("employeePinSetupMsg",e.code==="auth/provider-already-linked"?"PIN sudah pernah dibuat. Silakan keluar lalu login menggunakan PIN.":"Gagal menyimpan PIN: "+e.message,true);
+  const cred=await createUserWithEmailAndPassword(employeeAuth,employeeLoginEmail(phone),pin);
+  await updateDoc(doc(db,"employees",id),{authUid:cred.user.uid});
+  await signOut(employeeAuth);
+  alert("PIN pegawai berhasil dibuat. Berikan nomor HP dan PIN kepada "+e.nama+".");
+ }catch(err){
+  try{if(employeeAuth.currentUser)await signOut(employeeAuth);}catch(_){}
+  const detail=err.code==="auth/email-already-in-use"
+   ?"Akun untuk nomor HP ini sudah pernah dibuat. Akun tersebut perlu diperiksa/reset melalui Firebase Authentication."
+   :"Gagal membuat PIN: "+err.message;
+  alert(detail);
  }
 }
 
@@ -722,34 +717,6 @@ function activePayrollRange(){
  const end=`${y}-${String(m+1).padStart(2,"0")}-${String(endDay).padStart(2,"0")}`;
  return {start,end,label:first?"Tanggal 1–15":"Tanggal 16–akhir bulan"};
 }
-async function setupRecaptcha(){
- if(recaptchaVerifier) return;
- recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
- await recaptchaVerifier.render();
-}
-async function sendEmployeeOtp(){
- const phone=normalizePhone($("employeePhone").value);
- if(!/^\+62\d{8,13}$/.test(phone)){
-  msg("employeeLoginMsg","Nomor HP tidak valid. Contoh: 081234567890.",true);return;
- }
- $("sendOtpBtn").disabled=true;
- try{
-  await setupRecaptcha();
-  otpConfirmation=await signInWithPhoneNumber(auth,phone,recaptchaVerifier);
-  msg("employeeLoginMsg","Kode OTP sudah dikirim melalui SMS ke "+phone+".");
- }catch(e){
-  msg("employeeLoginMsg","Gagal mengirim OTP: "+e.message,true);
-  if(recaptchaVerifier){try{await recaptchaVerifier.clear();}catch(_){} recaptchaVerifier=null;}
- }finally{$("sendOtpBtn").disabled=false;}
-}
-async function verifyEmployeeOtp(){
- const code=$("employeeOtp").value.trim();
- if(!otpConfirmation||!/^\d{6}$/.test(code)){msg("employeeLoginMsg","Kirim OTP terlebih dahulu, lalu masukkan 6 digit kode.",true);return;}
- try{
-  msg("employeeLoginMsg","Memverifikasi kode...");
-  await otpConfirmation.confirm(code);
- }catch(e){msg("employeeLoginMsg","Kode OTP salah atau kedaluwarsa: "+e.message,true);}
-}
 async function checkEmployeePortal(user){
  $("loginPanel").classList.add("hidden");$("appPanel").classList.add("hidden");
  $("employeeLoginPanel").classList.add("hidden");$("employeePortal").classList.remove("hidden");
@@ -760,7 +727,7 @@ async function checkEmployeePortal(user){
    linkedEmployee=null;
    $("portalEmployeeName").textContent="Akun belum ditautkan";
    $("portalLinkHelp").classList.remove("hidden");
-   $("portalLinkHelp").textContent="OTP berhasil. Kirim UID akun ini kepada admin untuk ditautkan ke data pegawai: "+user.uid+". Admin perlu mengisi kolom authUid pada dokumen pegawai yang sesuai. Setelah ditautkan, keluar lalu masuk kembali.";
+   $("portalLinkHelp").textContent="Akun pegawai belum ditautkan. Hubungi admin untuk memeriksa data akun.";
    $("portalAttendanceRows").innerHTML='<tr><td colspan="5">Akun belum ditautkan.</td></tr>';
    $("portalKasbonRows").innerHTML='<tr><td colspan="3">Akun belum ditautkan.</td></tr>';
    return;
@@ -768,12 +735,6 @@ async function checkEmployeePortal(user){
   if(snap.size!==1) throw new Error("UID ini terhubung ke lebih dari satu data pegawai. Hubungi admin.");
   const d=snap.docs[0]; linkedEmployee={id:d.id,...d.data()};
   $("portalLinkHelp").classList.add("hidden");
-  if(!hasEmployeePin(user)){
-   $("loginPanel").classList.add("hidden");$("employeeLoginPanel").classList.add("hidden");$("employeePortal").classList.add("hidden");$("appPanel").classList.add("hidden");
-   $("employeePinSetupPanel").classList.remove("hidden");
-   return;
-  }
-  $("employeePinSetupPanel").classList.add("hidden");
   $("portalEmployeeName").textContent=linkedEmployee.nama||"Pegawai";
   await loadEmployeePortalData();
  }catch(e){
@@ -814,16 +775,12 @@ $("loginBtn").onclick=async()=>{
  catch(e){msg("loginMsg","Login gagal: "+e.message,true);}
 };
 $("logoutBtn").onclick=()=>signOut(auth);
-$("sendOtpBtn").onclick=sendEmployeeOtp;
-$("verifyOtpBtn").onclick=verifyEmployeeOtp;
 $("employeePinLoginBtn").onclick=loginEmployeeWithPin;
-$("saveEmployeePinBtn").onclick=saveEmployeePin;
 $("employeeLogoutBtn").onclick=()=>signOut(auth);
 function showLoginPage(which){
  $("loginPanel").classList.toggle("hidden",which!=="admin");
  $("employeeLoginPanel").classList.toggle("hidden",which!=="employee");
  $("employeePortal").classList.add("hidden");
- $("employeePinSetupPanel").classList.add("hidden");
 }
 $("openEmployeeLogin").onclick=()=>showLoginPage("employee");
 $("openAdminLogin").onclick=()=>showLoginPage("admin");
@@ -842,8 +799,7 @@ onAuthStateChanged(auth,async user=>{
   }
  }else{
   linkedEmployee=null;
-  $("appPanel").classList.add("hidden");$("employeePortal").classList.add("hidden");$("employeePinSetupPanel").classList.add("hidden");
-  showLoginPage("admin");
+  $("appPanel").classList.add("hidden");$("employeePortal").classList.add("hidden");  showLoginPage("admin");
   if(unsubEmployees){unsubEmployees();unsubEmployees=null;}
  }
 });
