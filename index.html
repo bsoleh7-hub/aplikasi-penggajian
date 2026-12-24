@@ -187,6 +187,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 <button data-tab="payrollView">Penggajian &amp; Struk</button>
 <button data-tab="employeeView" class="secondary">Data Pegawai</button>
 <button data-tab="attendanceHistoryView" class="secondary">Riwayat Absensi</button>
+<button data-tab="kasbonView" class="secondary">Kasbon Pegawai</button>
 </div>
 </div>
 </section>
@@ -262,6 +263,27 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 </section>
 </main>
 
+<section id="kasbonView" class="hidden">
+<div class="actions no-print"><button class="secondary" data-tab="dashboardView">← Dashboard</button></div>
+<div class="card">
+<h2>Kasbon Pegawai</h2>
+<p class="muted">Catat kasbon pegawai. Pilih nama melalui kolom pencarian, jadi daftar nama tidak ditampilkan sekaligus.</p>
+<div class="grid">
+ <div class="field"><label>Tanggal kasbon</label><input type="date" id="kasbonDate"></div>
+ <div class="field"><label>Cari / pilih nama pegawai</label><input id="kasbonEmployeeSearch" list="kasbonEmployeeOptions" placeholder="Ketik nama pegawai..."><datalist id="kasbonEmployeeOptions"></datalist></div>
+ <div class="field"><label>Nominal kasbon (Rp)</label><input type="number" id="kasbonAmount" min="1" step="1000" placeholder="Contoh: 100000"></div>
+ <div class="field"><label>Keterangan</label><input id="kasbonNote" placeholder="Contoh: kebutuhan pribadi"></div>
+</div>
+<div class="actions no-print"><button id="saveKasbonBtn">Simpan Kasbon</button><button id="resetKasbonBtn" class="secondary">Bersihkan</button></div>
+<div id="kasbonMsg" class="muted"></div>
+</div>
+<div class="card">
+<h2>Riwayat Kasbon</h2>
+<div class="actions no-print"><button id="refreshKasbonBtn" class="secondary">Muat Riwayat</button></div>
+<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Nominal</th><th>Keterangan</th><th class="no-print">Aksi</th></tr></thead><tbody id="kasbonRows"><tr><td colspan="5">Belum ada data kasbon.</td></tr></tbody></table></div>
+</div>
+</section>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
@@ -287,6 +309,7 @@ const dateISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0"
 $("workDate").value = dateISO(today);
 $("reportMonth").value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}`;
 $("historyMonth").value = $("reportMonth").value;
+if($("kasbonDate")) $("kasbonDate").value=dateISO(today);
 syncPeriodDisplays();
 let employees = [], attendanceCache = [], currentUser = null, activeTab = "payrollView";
 let unsubEmployees = null, unsubAttendance = null;
@@ -533,14 +556,51 @@ function printReceipt(x,month,period,docs){
  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Struk Gaji</title><style>body{font-family:Arial;padding:24px;color:#111}.paper{max-width:520px;margin:auto}h2{text-align:center;margin-bottom:4px}.muted{text-align:center;color:#555;font-size:12px}.line{border-top:1px dashed #777;margin:14px 0}.r{display:flex;justify-content:space-between;padding:5px 0}.total{font-weight:bold;font-size:18px;border-top:1px solid #111;padding-top:10px}table{width:100%;border-collapse:collapse;font-size:12px}td{padding:5px;border-bottom:1px solid #ddd}@media print{button{display:none}}</style></head><body><div class="paper"><h2>STRUK PENGGAJIAN</h2><div class="muted">Periode ${periodLabel(month,period)}</div><div class="line"></div><div class="r"><b>Nama Pegawai</b><b>${escapeHtml(x.nama)}</b></div><div class="r"><span>Jumlah hari hadir</span><span>${days} hari</span></div><div class="r"><span>Total jam lembur</span><span>${totalOvertimeHours} jam</span></div><div class="line"></div><div class="r"><span>Upah harian</span><b>${rupiah(x.daily)}</b></div><div class="r"><span>Upah borongan</span><b>${rupiah(x.piece)}</b></div><div class="r"><span>Upah lemburan</span><b>${rupiah(x.overtime)}</b></div><div class="r"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="r total"><span>GAJI BERSIH</span><span>${rupiah(x.total)}</span></div><div class="line"></div><h3>Rincian Kehadiran</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>Lembur ${Number(a.overtimeHours||0)} jam</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table><p class="muted" style="margin-top:24px">Dokumen ini dicetak dari aplikasi Manajemen Penggajian.</p><button onclick="window.print()">Cetak</button></div></body></html>`;
  const w=window.open("","_blank");if(!w){alert("Izinkan pop-up browser untuk mencetak struk.");return;}w.document.write(html);w.document.close();
 }
+function populateKasbonEmployees(){
+ const active=employees.filter(e=>e.active!==false);
+ $("kasbonEmployeeOptions").innerHTML=active.map(e=>`<option value="${escapeHtml(e.nama)}"></option>`).join("");
+}
+function clearKasbonForm(){
+ $("kasbonDate").value=dateISO(new Date());
+ $("kasbonEmployeeSearch").value="";$("kasbonAmount").value="";$("kasbonNote").value="";
+}
+async function saveKasbon(){
+ const nama=$("kasbonEmployeeSearch").value.trim();
+ const employee=employees.find(e=>e.active!==false&&String(e.nama||"").toLowerCase()===nama.toLowerCase());
+ const tanggal=$("kasbonDate").value, nominal=Number($("kasbonAmount").value);
+ if(!tanggal){alert("Pilih tanggal kasbon.");return;}
+ if(!employee){alert("Pilih nama pegawai yang terdaftar dari kolom pencarian.");return;}
+ if(!Number.isFinite(nominal)||nominal<=0){alert("Masukkan nominal kasbon yang benar.");return;}
+ const btn=$("saveKasbonBtn");btn.disabled=true;btn.textContent="Menyimpan...";
+ try{
+  await addDoc(collection(db,"kasbon"),{employeeId:employee.id,nama:employee.nama,tanggal,nominal,keterangan:$("kasbonNote").value.trim(),createdAt:serverTimestamp()});
+  clearKasbonForm();msg("kasbonMsg","Kasbon berhasil disimpan.");await loadKasbon();
+ }catch(e){msg("kasbonMsg","Gagal menyimpan kasbon: "+e.message,true);}
+ finally{btn.disabled=false;btn.textContent="Simpan Kasbon";}
+}
+async function loadKasbon(){
+ try{
+  const snap=await getDocs(collection(db,"kasbon"));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.tanggal||"").localeCompare(String(a.tanggal||"")));
+  $("kasbonRows").innerHTML=rows.length?rows.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.nama||"-")}</td><td><b>${rupiah(k.nominal)}</b></td><td>${escapeHtml(k.keterangan||"-")}</td><td class="no-print"><button class="danger small-btn" data-delete-kasbon="${escapeHtml(k.id)}">Hapus</button></td></tr>`).join(""):'<tr><td colspan="5">Belum ada data kasbon.</td></tr>';
+  $("kasbonRows").querySelectorAll("[data-delete-kasbon]").forEach(b=>b.onclick=async()=>{
+   if(!confirm("Hapus catatan kasbon ini?"))return;
+   try{await deleteDoc(doc(db,"kasbon",b.dataset.deleteKasbon));await loadKasbon();}
+   catch(e){alert("Gagal menghapus kasbon: "+e.message);}
+  });
+ }catch(e){$("kasbonRows").innerHTML=`<tr><td colspan="5">Gagal memuat kasbon: ${escapeHtml(e.message)}</td></tr>`;}
+}
+
 function switchTab(tab){
  activeTab=tab;
  $("dashboardView").classList.toggle("hidden",tab!=="dashboardView");
  $("payrollView").classList.toggle("hidden",tab!=="payrollView");
  $("employeeView").classList.toggle("hidden",tab!=="employeeView");
  $("attendanceHistoryView").classList.toggle("hidden",tab!=="attendanceHistoryView");
+ $("kasbonView").classList.toggle("hidden",tab!=="kasbonView");
  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.tab===tab);b.classList.toggle("secondary",b.dataset.tab!==tab);});
  if(tab==="attendanceHistoryView") loadHistory();
+ if(tab==="kasbonView"){populateKasbonEmployees();loadKasbon();}
  if(tab==="dashboardView") updateDashboard();
 }
 async function checkAdmin(user){
@@ -571,6 +631,9 @@ $("cancelEdit").onclick=clearEmployeeForm;
 $("refreshReport").onclick=()=>getReportData().then(updateDashboard).catch(e=>alert("Gagal membuat rekap: "+e.message));
 $("loadHistoryBtn").onclick=loadHistory;
 $("reportMonth").onchange=updateDashboard;
+$("saveKasbonBtn").onclick=saveKasbon;
+$("resetKasbonBtn").onclick=clearKasbonForm;
+$("refreshKasbonBtn").onclick=loadKasbon;
 
 </script>
 </body>
