@@ -665,13 +665,13 @@ function normalizePhone(phone){
  return p;
 }
 function employeeLoginEmail(phone){
- return "pegawai-"+normalizePhone(phone).replace(/\\D/g,"")+"@login.pendekarjaya.app";
+ return "pegawai-"+normalizePhone(phone).replace(/\D/g,"")+"@login.pendekarjaya.app";
 }
 async function loginEmployeeWithPin(){
  const phone=normalizePhone($("employeePhone").value);
  const pin=$("employeePin").value.trim();
- if(!/^\\+62\\d{8,13}$/.test(phone)){msg("employeeLoginMsg","Nomor HP tidak valid. Contoh: 081234567890.",true);return;}
- if(!/^\\d{6}$/.test(pin)){msg("employeeLoginMsg","PIN harus terdiri dari 6 angka.",true);return;}
+ if(!/^\+62\d{8,13}$/.test(phone)){msg("employeeLoginMsg","Nomor HP tidak valid. Contoh: 081234567890.",true);return;}
+ if(!/^\d{6}$/.test(pin)){msg("employeeLoginMsg","PIN harus terdiri dari 6 angka.",true);return;}
  try{
   msg("employeeLoginMsg","Memeriksa nomor HP dan PIN...");
   await signInWithEmailAndPassword(auth,employeeLoginEmail(phone),pin);
@@ -684,13 +684,13 @@ async function createEmployeePin(id){
  if(!e)return;
  if(e.authUid && !confirm("Pegawai ini sudah memiliki tautan akun sebelumnya. Buat akun PIN baru dan ganti tautan login pegawai ini?"))return;
  const phone=normalizePhone(e.noHp||"");
- if(!/^\\+62\\d{8,13}$/.test(phone)){
+ if(!/^\+62\d{8,13}$/.test(phone)){
   alert("Nomor HP pegawai belum valid. Edit data pegawai dan isi nomor HP yang benar, contoh 081234567890.");
   return;
  }
  const pin=prompt("Buat PIN 6 angka untuk "+e.nama+". Berikan PIN ini kepada pegawai:");
  if(pin===null)return;
- if(!/^\\d{6}$/.test(pin)){alert("PIN harus tepat 6 angka.");return;}
+ if(!/^\d{6}$/.test(pin)){alert("PIN harus tepat 6 angka.");return;}
  const confirmPin=prompt("Ulangi PIN 6 angka:");
  if(confirmPin===null)return;
  if(pin!==confirmPin){alert("PIN tidak sama. Silakan ulangi.");return;}
