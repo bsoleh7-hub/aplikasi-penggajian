@@ -224,7 +224,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 </div>
 <div class="actions no-print"><button id="refreshReport" class="secondary">Tampilkan Rekap</button></div>
 <div class="summary" id="summary"></div>
-<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Nama</th><th>Harian</th><th>Borongan</th><th>Lemburan</th><th>Potongan</th><th>Total Bersih</th><th class="no-print">Struk</th></tr></thead><tbody id="reportRows"><tr><td colspan="7">Pilih periode lalu tampilkan rekap.</td></tr></tbody></table></div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Nama</th><th>Harian</th><th>Borongan</th><th>Lemburan</th><th>Potongan Telat</th><th>Kasbon</th><th>Total Bersih</th><th class="no-print">Struk</th></tr></thead><tbody id="reportRows"><tr><td colspan="8">Pilih periode lalu tampilkan rekap.</td></tr></tbody></table></div>
 </div>
 </section>
 
@@ -526,12 +526,16 @@ async function getReportData(){
  if(!month){alert("Pilih bulan.");return;}
  const start=period==="1-15"?`${month}-01`:`${month}-16`;
  const end=period==="1-15"?`${month}-15`:`${month}-31`;
- const snap=await getDocs(query(collection(db,"attendance"),where("tanggal",">=",start),where("tanggal","<=",end)));
- const docs=snap.docs.map(d=>({id:d.id,...d.data()}));
+ const [attendanceSnap,kasbonSnap]=await Promise.all([
+  getDocs(query(collection(db,"attendance"),where("tanggal",">=",start),where("tanggal","<=",end))),
+  getDocs(query(collection(db,"kasbon"),where("tanggal",">=",start),where("tanggal","<=",end)))
+ ]);
+ const docs=attendanceSnap.docs.map(d=>({id:d.id,...d.data()}));
+ const kasbonDocs=kasbonSnap.docs.map(d=>({id:d.id,...d.data()}));
  const byEmployee={};
  docs.forEach(a=>{
   const id=a.employeeId;if(!id)return;
-  if(!byEmployee[id])byEmployee[id]={employeeId:id,nama:a.nama||employees.find(e=>e.id===id)?.nama||"Pegawai",daily:0,piece:0,overtime:0,deduction:0,total:0,days:0};
+  if(!byEmployee[id])byEmployee[id]={employeeId:id,nama:a.nama||employees.find(e=>e.id===id)?.nama||"Pegawai",daily:0,piece:0,overtime:0,deduction:0,kasbon:0,total:0,days:0};
   const x=byEmployee[id];
   x.daily+=Number(a.dailyAmount??((a.status==="Hadir"||a.status==="Terlambat")?employees.find(e=>e.id===id)?.dailyRate||0:0));
   x.piece+=Number(a.pieceworkTotal??(Number(a.pieceworkQty??a.jumlah??0)*Number(a.pieceworkRate??employees.find(e=>e.id===id)?.pieceworkRate??0)));
@@ -540,20 +544,29 @@ async function getReportData(){
   x.total+=Number(a.total??(Number(a.dailyAmount||0)+Number(a.pieceworkTotal||0)+Number(a.overtimeTotal||0)-Number(a.lateDeduction||0)));
   if(["Hadir","Terlambat"].includes(a.status))x.days++;
  });
- const rows=Object.values(byEmployee).sort((a,b)=>a.nama.localeCompare(b.nama));
+ kasbonDocs.forEach(k=>{
+  const id=k.employeeId;if(!id)return;
+  if(!byEmployee[id])byEmployee[id]={employeeId:id,nama:k.nama||employees.find(e=>e.id===id)?.nama||"Pegawai",daily:0,piece:0,overtime:0,deduction:0,kasbon:0,total:0,days:0};
+  byEmployee[id].kasbon+=Number(k.nominal||0);
+ });
+ const rows=Object.values(byEmployee).map(x=>({...x,total:x.total-x.kasbon})).sort((a,b)=>a.nama.localeCompare(b.nama));
+ const sum=(key)=>rows.reduce((s,x)=>s+Number(x[key]||0),0);
  $("summary").innerHTML=[
-  ["Total Pegawai",rows.length],["Upah Harian",rupiah(rows.reduce((s,x)=>s+x.daily,0))],
-  ["Borongan",rupiah(rows.reduce((s,x)=>s+x.piece,0))],["Lemburan",rupiah(rows.reduce((s,x)=>s+x.overtime,0))],
-  ["Potongan",rupiah(rows.reduce((s,x)=>s+x.deduction,0))],["Gaji Bersih",rupiah(rows.reduce((s,x)=>s+x.total,0))]
+  ["Total Pegawai",rows.length],["Upah Harian",rupiah(sum("daily"))],
+  ["Borongan",rupiah(sum("piece"))],["Lemburan",rupiah(sum("overtime"))],
+  ["Potongan Telat",rupiah(sum("deduction"))],["Total Kasbon",rupiah(sum("kasbon"))],
+  ["Gaji Bersih",rupiah(sum("total"))]
  ].map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join("");
- $("reportRows").innerHTML=rows.map(x=>`<tr><td>${escapeHtml(x.nama)}</td><td>${rupiah(x.daily)}</td><td>${rupiah(x.piece)}</td><td>${rupiah(x.overtime)}</td><td>${rupiah(x.deduction)}</td><td><b>${rupiah(x.total)}</b></td><td class="no-print"><button data-receipt="${escapeHtml(x.employeeId)}">Cetak Struk</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada data pada periode ini.</td></tr>';
- $("reportRows").querySelectorAll("[data-receipt]").forEach(b=>b.onclick=()=>printReceipt(byEmployee[b.dataset.receipt],month,period,docs));
+ $("reportRows").innerHTML=rows.map(x=>`<tr><td>${escapeHtml(x.nama)}</td><td>${rupiah(x.daily)}</td><td>${rupiah(x.piece)}</td><td>${rupiah(x.overtime)}</td><td>${rupiah(x.deduction)}</td><td><b>${rupiah(x.kasbon)}</b></td><td><b>${rupiah(x.total)}</b></td><td class="no-print"><button data-receipt="${escapeHtml(x.employeeId)}">Cetak Struk</button></td></tr>`).join("")||'<tr><td colspan="8">Belum ada data pada periode ini.</td></tr>';
+ $("reportRows").querySelectorAll("[data-receipt]").forEach(b=>b.onclick=()=>printReceipt(byEmployee[b.dataset.receipt],month,period,docs,kasbonDocs));
 }
-function printReceipt(x,month,period,docs){
+function printReceipt(x,month,period,docs,kasbonDocs){
  const details=docs.filter(a=>a.employeeId===x.employeeId).sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
+ const kasbonDetails=kasbonDocs.filter(k=>k.employeeId===x.employeeId).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
  const days=details.filter(a=>["Hadir","Terlambat"].includes(a.status)).length;
  const totalOvertimeHours=details.reduce((s,a)=>s+Number(a.overtimeHours||0),0);
- const html=`<!doctype html><html><head><meta charset="utf-8"><title>Struk Gaji</title><style>body{font-family:Arial;padding:24px;color:#111}.paper{max-width:520px;margin:auto}h2{text-align:center;margin-bottom:4px}.muted{text-align:center;color:#555;font-size:12px}.line{border-top:1px dashed #777;margin:14px 0}.r{display:flex;justify-content:space-between;padding:5px 0}.total{font-weight:bold;font-size:18px;border-top:1px solid #111;padding-top:10px}table{width:100%;border-collapse:collapse;font-size:12px}td{padding:5px;border-bottom:1px solid #ddd}@media print{button{display:none}}</style></head><body><div class="paper"><h2>STRUK PENGGAJIAN</h2><div class="muted">Periode ${periodLabel(month,period)}</div><div class="line"></div><div class="r"><b>Nama Pegawai</b><b>${escapeHtml(x.nama)}</b></div><div class="r"><span>Jumlah hari hadir</span><span>${days} hari</span></div><div class="r"><span>Total jam lembur</span><span>${totalOvertimeHours} jam</span></div><div class="line"></div><div class="r"><span>Upah harian</span><b>${rupiah(x.daily)}</b></div><div class="r"><span>Upah borongan</span><b>${rupiah(x.piece)}</b></div><div class="r"><span>Upah lemburan</span><b>${rupiah(x.overtime)}</b></div><div class="r"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="r total"><span>GAJI BERSIH</span><span>${rupiah(x.total)}</span></div><div class="line"></div><h3>Rincian Kehadiran</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>Lembur ${Number(a.overtimeHours||0)} jam</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table><p class="muted" style="margin-top:24px">Dokumen ini dicetak dari aplikasi Manajemen Penggajian.</p><button onclick="window.print()">Cetak</button></div></body></html>`;
+ const totalKasbon=kasbonDetails.reduce((s,k)=>s+Number(k.nominal||0),0);
+ const html=`<!doctype html><html><head><meta charset="utf-8"><title>Struk Gaji</title><style>body{font-family:Arial;padding:24px;color:#111}.paper{max-width:520px;margin:auto}h2{text-align:center;margin-bottom:4px}.muted{text-align:center;color:#555;font-size:12px}.line{border-top:1px dashed #777;margin:14px 0}.r{display:flex;justify-content:space-between;padding:5px 0;gap:12px}.total{font-weight:bold;font-size:18px;border-top:1px solid #111;padding-top:10px}table{width:100%;border-collapse:collapse;font-size:12px}td{padding:5px;border-bottom:1px solid #ddd}@media print{button{display:none}}</style></head><body><div class="paper"><h2>STRUK PENGGAJIAN</h2><div class="muted">Periode ${periodLabel(month,period)}</div><div class="line"></div><div class="r"><b>Nama Pegawai</b><b>${escapeHtml(x.nama)}</b></div><div class="r"><span>Jumlah hari hadir</span><span>${days} hari</span></div><div class="r"><span>Total jam lembur</span><span>${totalOvertimeHours} jam</span></div><div class="line"></div><div class="r"><span>Upah harian</span><b>${rupiah(x.daily)}</b></div><div class="r"><span>Upah borongan</span><b>${rupiah(x.piece)}</b></div><div class="r"><span>Upah lemburan</span><b>${rupiah(x.overtime)}</b></div><div class="r"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="r"><span>Potongan kasbon</span><b>-${rupiah(totalKasbon)}</b></div><div class="line"></div><div class="r total"><span>GAJI BERSIH</span><span>${rupiah(x.total-totalKasbon)}</span></div><div class="line"></div><h3>Rincian Kasbon Periode Ini</h3><table><tbody>${kasbonDetails.length?kasbonDetails.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td style="text-align:right">${rupiah(k.nominal)}</td></tr>`).join(""):'<tr><td>Tidak ada kasbon pada periode ini.</td></tr>'}</tbody></table><h3 style="margin-top:18px">Rincian Kehadiran</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>Lembur ${Number(a.overtimeHours||0)} jam</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table><p class="muted" style="margin-top:24px">Dokumen ini dicetak dari aplikasi Manajemen Penggajian.</p><button onclick="window.print()">Cetak</button></div></body></html>`;
  const w=window.open("","_blank");if(!w){alert("Izinkan pop-up browser untuk mencetak struk.");return;}w.document.write(html);w.document.close();
 }
 function populateKasbonEmployees(){
