@@ -39,6 +39,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 .right{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 .pill{background:#eaf1fb;color:var(--blue);padding:5px 8px;border-radius:20px;font-size:11px;font-weight:700}
 .receipt{max-width:600px;margin:auto}
+.portal{max-width:760px;margin:28px auto}.portal-head{background:linear-gradient(120deg,#123b70,#2875bd);color:#fff;border-radius:14px;padding:18px;margin-bottom:14px}.portal-stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.portal-stat .stat{background:#f2f7ff}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}header h1{font-size:19px}.card{padding:13px}}
 @media print{body{background:#fff}.no-print,header,.topbar{display:none!important}main{margin:0;padding:0}.card{border:0;box-shadow:none}.receipt{max-width:100%}}
 
@@ -166,6 +167,39 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 <p id="loginMsg" class="muted"></p>
 </section>
 
+<section id="employeeLoginPanel" class="card login">
+<h2>Portal Pegawai</h2>
+<p class="muted">Masuk menggunakan nomor HP yang sudah terdaftar pada Data Pegawai. Kode OTP akan dikirim melalui SMS.</p>
+<div class="field"><label>Nomor HP</label><input id="employeePhone" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+<div id="recaptcha-container"></div>
+<div class="actions"><button id="sendOtpBtn" class="green">Kirim Kode OTP</button></div>
+<div class="field" style="margin-top:12px"><label>Kode OTP</label><input id="employeeOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Masukkan 6 digit kode"></div>
+<div class="actions"><button id="verifyOtpBtn">Verifikasi &amp; Masuk</button></div>
+<p id="employeeLoginMsg" class="muted"></p>
+</section>
+
+<section id="employeePortal" class="portal hidden">
+<div class="portal-head">
+ <div class="right"><div><h2 style="margin:0 0 5px;color:#fff">Portal Pegawai</h2><div id="portalEmployeeName">Pegawai</div><div id="portalPeriod" class="small" style="color:#e8f2ff"></div></div><button id="employeeLogoutBtn" class="secondary">Keluar</button></div>
+</div>
+<div class="card">
+ <h2>Ringkasan Periode Berjalan</h2>
+ <div class="portal-stat">
+  <div class="stat"><span>Total Kehadiran</span><b id="portalDays">0 hari</b></div>
+  <div class="stat"><span>Total Kasbon Periode Ini</span><b id="portalKasbonTotal">Rp0</b></div>
+ </div>
+</div>
+<div class="card">
+ <h2>Riwayat Absensi</h2>
+ <div class="tablewrap"><table style="min-width:580px"><thead><tr><th>Tanggal</th><th>Status</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Lembur</th></tr></thead><tbody id="portalAttendanceRows"></tbody></table></div>
+</div>
+<div class="card">
+ <h2>Rincian Kasbon Periode Ini</h2>
+ <div class="tablewrap"><table style="min-width:480px"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Nominal</th></tr></thead><tbody id="portalKasbonRows"></tbody></table></div>
+</div>
+<p id="portalLinkHelp" class="notice hidden"></p>
+</section>
+
 <section id="appPanel" class="hidden">
 <div class="right card no-print">
 <div><b id="welcome">Admin</b><div class="muted" id="userEmail"></div></div>
@@ -286,7 +320,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -314,6 +348,7 @@ syncPeriodDisplays();
 let employees = [], attendanceCache = [], currentUser = null, activeTab = "payrollView";
 let unsubEmployees = null, unsubAttendance = null;
 let rowValues = {};
+let recaptchaVerifier = null, otpConfirmation = null, linkedEmployee = null;
 
 function msg(el, text, isError=false){ $(el).textContent=text; $(el).style.color=isError?"#b83232":"#138a55"; }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -616,9 +651,97 @@ function switchTab(tab){
  if(tab==="kasbonView"){populateKasbonEmployees();loadKasbon();}
  if(tab==="dashboardView") updateDashboard();
 }
+
+function normalizePhone(phone){
+ let p=String(phone||"").replace(/[^\d+]/g,"");
+ if(p.startsWith("0")) p="+62"+p.slice(1);
+ else if(p.startsWith("62")) p="+"+p;
+ else if(!p.startsWith("+")) p="+62"+p;
+ return p;
+}
+function activePayrollRange(){
+ const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+ const first=now.getDate()<=15;
+ const start=`${y}-${String(m+1).padStart(2,"0")}-${first?"01":"16"}`;
+ const endDay=first?15:new Date(y,m+1,0).getDate();
+ const end=`${y}-${String(m+1).padStart(2,"0")}-${String(endDay).padStart(2,"0")}`;
+ return {start,end,label:first?"Tanggal 1–15":"Tanggal 16–akhir bulan"};
+}
+async function setupRecaptcha(){
+ if(recaptchaVerifier) return;
+ recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
+ await recaptchaVerifier.render();
+}
+async function sendEmployeeOtp(){
+ const phone=normalizePhone($("employeePhone").value);
+ if(!/^\+62\d{8,13}$/.test(phone)){
+  msg("employeeLoginMsg","Nomor HP tidak valid. Contoh: 081234567890.",true);return;
+ }
+ $("sendOtpBtn").disabled=true;
+ try{
+  await setupRecaptcha();
+  otpConfirmation=await signInWithPhoneNumber(auth,phone,recaptchaVerifier);
+  msg("employeeLoginMsg","Kode OTP sudah dikirim melalui SMS ke "+phone+".");
+ }catch(e){
+  msg("employeeLoginMsg","Gagal mengirim OTP: "+e.message,true);
+  if(recaptchaVerifier){try{await recaptchaVerifier.clear();}catch(_){} recaptchaVerifier=null;}
+ }finally{$("sendOtpBtn").disabled=false;}
+}
+async function verifyEmployeeOtp(){
+ const code=$("employeeOtp").value.trim();
+ if(!otpConfirmation||!/^\d{6}$/.test(code)){msg("employeeLoginMsg","Kirim OTP terlebih dahulu, lalu masukkan 6 digit kode.",true);return;}
+ try{
+  msg("employeeLoginMsg","Memverifikasi kode...");
+  await otpConfirmation.confirm(code);
+ }catch(e){msg("employeeLoginMsg","Kode OTP salah atau kedaluwarsa: "+e.message,true);}
+}
+async function checkEmployeePortal(user){
+ $("loginPanel").classList.add("hidden");$("appPanel").classList.add("hidden");
+ $("employeeLoginPanel").classList.add("hidden");$("employeePortal").classList.remove("hidden");
+ try{
+  const q=query(collection(db,"employees"),where("authUid","==",user.uid));
+  const snap=await getDocs(q);
+  if(snap.empty){
+   linkedEmployee=null;
+   $("portalEmployeeName").textContent="Akun belum ditautkan";
+   $("portalLinkHelp").classList.remove("hidden");
+   $("portalLinkHelp").textContent="OTP berhasil. Kirim UID akun ini kepada admin untuk ditautkan ke data pegawai: "+user.uid+". Admin perlu mengisi kolom authUid pada dokumen pegawai yang sesuai. Setelah ditautkan, keluar lalu masuk kembali.";
+   $("portalAttendanceRows").innerHTML='<tr><td colspan="5">Akun belum ditautkan.</td></tr>';
+   $("portalKasbonRows").innerHTML='<tr><td colspan="3">Akun belum ditautkan.</td></tr>';
+   return;
+  }
+  if(snap.size!==1) throw new Error("UID ini terhubung ke lebih dari satu data pegawai. Hubungi admin.");
+  const d=snap.docs[0]; linkedEmployee={id:d.id,...d.data()};
+  $("portalLinkHelp").classList.add("hidden");
+  $("portalEmployeeName").textContent=linkedEmployee.nama||"Pegawai";
+  await loadEmployeePortalData();
+ }catch(e){
+  $("portalEmployeeName").textContent="Tidak dapat memuat portal";
+  $("portalLinkHelp").classList.remove("hidden");
+  $("portalLinkHelp").textContent="Gagal membaca data portal: "+e.message;
+ }
+}
+async function loadEmployeePortalData(){
+ if(!linkedEmployee)return;
+ const range=activePayrollRange();
+ $("portalPeriod").textContent=`Periode berjalan: ${range.label} (${range.start} s.d. ${range.end})`;
+ const [aSnap,kSnap]=await Promise.all([
+  getDocs(query(collection(db,"attendance"),where("employeeId","==",linkedEmployee.id),where("tanggal",">=",range.start),where("tanggal","<=",range.end))),
+  getDocs(query(collection(db,"kasbon"),where("employeeId","==",linkedEmployee.id),where("tanggal",">=",range.start),where("tanggal","<=",range.end)))
+ ]);
+ const attend=aSnap.docs.map(d=>d.data()).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
+ const kasbon=kSnap.docs.map(d=>d.data()).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
+ const hadir=attend.filter(a=>["Hadir","Terlambat"].includes(a.status)).length;
+ const totalKasbon=kasbon.reduce((s,k)=>s+Number(k.nominal||0),0);
+ $("portalDays").textContent=hadir+" hari";
+ $("portalKasbonTotal").textContent=rupiah(totalKasbon);
+ $("portalAttendanceRows").innerHTML=attend.length?attend.map(a=>`<tr><td>${escapeHtml(a.tanggal||"-")}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${escapeHtml(a.jamPulang||"-")}</td><td>${Number(a.overtimeHours||0)} jam</td></tr>`).join(""):'<tr><td colspan="5">Belum ada data absensi pada periode ini.</td></tr>';
+ $("portalKasbonRows").innerHTML=kasbon.length?kasbon.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td><b>${rupiah(k.nominal)}</b></td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>';
+}
+
 async function checkAdmin(user){
  const userSnap=await getDoc(doc(db,"users",user.uid));
- if(!userSnap.exists()||userSnap.data().role!=="admin"){await signOut(auth);msg("loginMsg","Akun ini belum terdaftar sebagai admin di users/{UID}.",true);return false;}
+ if(!userSnap.exists()||userSnap.data().role!=="admin"){return false;}
  $("welcome").textContent=userSnap.data().nama||"Admin";
  $("userEmail").textContent=user.email||"";
  $("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");
@@ -630,9 +753,27 @@ $("loginBtn").onclick=async()=>{
  catch(e){msg("loginMsg","Login gagal: "+e.message,true);}
 };
 $("logoutBtn").onclick=()=>signOut(auth);
+$("sendOtpBtn").onclick=sendEmployeeOtp;
+$("verifyOtpBtn").onclick=verifyEmployeeOtp;
+$("employeeLogoutBtn").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async user=>{
- if(user){currentUser=user;try{await checkAdmin(user);}catch(e){msg("loginMsg","Gagal memeriksa admin: "+e.message,true);}}
- else{$("appPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");if(unsubEmployees){unsubEmployees();unsubEmployees=null;}}
+ if(user){
+  currentUser=user;
+  try{
+   const isAdmin=await checkAdmin(user);
+   if(!isAdmin) await checkEmployeePortal(user);
+  }catch(e){
+   $("appPanel").classList.add("hidden");
+   $("employeePortal").classList.remove("hidden");
+   $("portalLinkHelp").classList.remove("hidden");
+   $("portalLinkHelp").textContent="Gagal membuka portal: "+e.message;
+  }
+ }else{
+  linkedEmployee=null;
+  $("appPanel").classList.add("hidden");$("employeePortal").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");$("employeeLoginPanel").classList.remove("hidden");
+  if(unsubEmployees){unsubEmployees();unsubEmployees=null;}
+ }
 });
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 $("workDate").onchange=()=>{syncPeriodDisplays();loadAttendance();updateDashboard();};
