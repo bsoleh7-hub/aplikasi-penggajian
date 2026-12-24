@@ -39,7 +39,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 .right{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 .pill{background:#eaf1fb;color:var(--blue);padding:5px 8px;border-radius:20px;font-size:11px;font-weight:700}
 .receipt{max-width:600px;margin:auto}
-.portal{max-width:760px;margin:28px auto}.portal-head{background:linear-gradient(120deg,#123b70,#2875bd);color:#fff;border-radius:14px;padding:18px;margin-bottom:14px}.portal-stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.portal-stat .stat{background:#f2f7ff}
+.login-switch{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid #e5eaf0}.portal{max-width:760px;margin:28px auto}.portal-head{background:linear-gradient(120deg,#123b70,#2875bd);color:#fff;border-radius:14px;padding:18px;margin-bottom:14px}.portal-stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.portal-stat .stat{background:#f2f7ff}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}header h1{font-size:19px}.card{padding:13px}}
 @media print{body{background:#fff}.no-print,header,.topbar{display:none!important}main{margin:0;padding:0}.card{border:0;box-shadow:none}.receipt{max-width:100%}}
 
@@ -165,17 +165,33 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 <div class="field" style="margin-top:10px"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div>
 <div class="actions"><button id="loginBtn" class="green">Masuk</button></div>
 <p id="loginMsg" class="muted"></p>
+<div class="login-switch"><span>Login sebagai pegawai?</span> <button type="button" id="openEmployeeLogin" class="secondary">Masuk Pegawai</button></div>
 </section>
 
-<section id="employeeLoginPanel" class="card login">
-<h2>Portal Pegawai</h2>
-<p class="muted">Masuk menggunakan nomor HP yang sudah terdaftar pada Data Pegawai. Kode OTP akan dikirim melalui SMS.</p>
-<div class="field"><label>Nomor HP</label><input id="employeePhone" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
-<div id="recaptcha-container"></div>
-<div class="actions"><button id="sendOtpBtn" class="green">Kirim Kode OTP</button></div>
-<div class="field" style="margin-top:12px"><label>Kode OTP</label><input id="employeeOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Masukkan 6 digit kode"></div>
-<div class="actions"><button id="verifyOtpBtn">Verifikasi &amp; Masuk</button></div>
+<section id="employeeLoginPanel" class="card login hidden">
+<h2>Login Pegawai</h2>
+<p class="muted">Masukkan nomor HP terdaftar dan PIN pribadi 6 digit.</p>
+<div class="field"><label>Nomor HP</label><input id="employeePhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></div>
+<div class="field" style="margin-top:10px"><label>PIN 6 digit</label><input id="employeePin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="Masukkan PIN"></div>
+<div class="actions"><button id="employeePinLoginBtn" class="green">Masuk dengan PIN</button></div>
 <p id="employeeLoginMsg" class="muted"></p>
+<div class="card" style="margin-top:18px;background:#f7f9fc;box-shadow:none">
+ <h3>Belum punya PIN?</h3><p class="muted">Aktivasi pertama kali dengan verifikasi nomor HP melalui SMS. Setelah PIN dibuat, login berikutnya tidak perlu OTP lagi.</p>
+ <div id="recaptcha-container"></div>
+ <div class="actions"><button id="sendOtpBtn" class="secondary">Verifikasi Nomor HP (Kirim OTP)</button></div>
+ <div class="field" style="margin-top:10px"><label>Kode OTP SMS</label><input id="employeeOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Masukkan 6 digit kode"></div>
+ <div class="actions"><button id="verifyOtpBtn">Verifikasi &amp; Lanjut Buat PIN</button></div>
+</div>
+<div class="login-switch"><span>Login sebagai admin?</span> <button type="button" id="openAdminLogin" class="secondary">Kembali ke Login Admin</button></div>
+</section>
+
+<section id="employeePinSetupPanel" class="card login hidden">
+<h2>Buat PIN Pegawai</h2>
+<p class="muted">Nomor HP berhasil diverifikasi. Buat PIN pribadi 6 digit untuk login berikutnya.</p>
+<div class="field"><label>PIN baru (6 digit)</label><input id="newEmployeePin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Buat PIN"></div>
+<div class="field" style="margin-top:10px"><label>Ulangi PIN</label><input id="confirmEmployeePin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Ulangi PIN"></div>
+<div class="actions"><button id="saveEmployeePinBtn" class="green">Simpan PIN &amp; Masuk Portal</button></div>
+<p id="employeePinSetupMsg" class="muted"></p>
 </section>
 
 <section id="employeePortal" class="portal hidden">
@@ -320,7 +336,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, RecaptchaVerifier, signInWithPhoneNumber, linkWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -659,6 +675,45 @@ function normalizePhone(phone){
  else if(!p.startsWith("+")) p="+62"+p;
  return p;
 }
+function employeeLoginEmail(phone){
+ // Alias email deterministik untuk menghubungkan nomor HP ke autentikasi PIN Firebase.
+ return "pegawai-"+normalizePhone(phone).replace(/\D/g,"")+"@login.pendekarjaya.app";
+}
+function hasEmployeePin(user){
+ return !!user?.providerData?.some(p=>p.providerId==="password");
+}
+async function loginEmployeeWithPin(){
+ const phone=normalizePhone($("employeePhone").value);
+ const pin=$("employeePin").value.trim();
+ if(!/^\+62\d{8,13}$/.test(phone)){msg("employeeLoginMsg","Nomor HP tidak valid. Contoh: 081234567890.",true);return;}
+ if(!/^\d{6}$/.test(pin)){msg("employeeLoginMsg","PIN harus terdiri dari 6 angka.",true);return;}
+ try{
+  msg("employeeLoginMsg","Memeriksa nomor HP dan PIN...");
+  await signInWithEmailAndPassword(auth,employeeLoginEmail(phone),pin);
+ }catch(e){
+  msg("employeeLoginMsg",e.code==="auth/invalid-credential"?"Nomor HP atau PIN salah. Jika belum punya PIN, lakukan aktivasi OTP.":"Login gagal: "+e.message,true);
+ }
+}
+async function saveEmployeePin(){
+ const pin=$("newEmployeePin").value.trim(), confirm=$("confirmEmployeePin").value.trim();
+ const user=auth.currentUser;
+ if(!user){msg("employeePinSetupMsg","Sesi verifikasi tidak ditemukan. Silakan ulangi OTP.",true);return;}
+ if(!/^\d{6}$/.test(pin)){msg("employeePinSetupMsg","PIN harus tepat 6 angka.",true);return;}
+ if(pin!==confirm){msg("employeePinSetupMsg","Konfirmasi PIN tidak sama.",true);return;}
+ const phone=user.phoneNumber;
+ if(!phone){msg("employeePinSetupMsg","Nomor HP akun tidak ditemukan.",true);return;}
+ try{
+  msg("employeePinSetupMsg","Menyimpan PIN dengan aman...");
+  const credential=EmailAuthProvider.credential(employeeLoginEmail(phone),pin);
+  await linkWithCredential(user,credential);
+  await user.reload();
+  $("employeePinSetupPanel").classList.add("hidden");
+  await checkEmployeePortal(auth.currentUser||user);
+ }catch(e){
+  msg("employeePinSetupMsg",e.code==="auth/provider-already-linked"?"PIN sudah pernah dibuat. Silakan keluar lalu login menggunakan PIN.":"Gagal menyimpan PIN: "+e.message,true);
+ }
+}
+
 function activePayrollRange(){
  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
  const first=now.getDate()<=15;
@@ -713,6 +768,12 @@ async function checkEmployeePortal(user){
   if(snap.size!==1) throw new Error("UID ini terhubung ke lebih dari satu data pegawai. Hubungi admin.");
   const d=snap.docs[0]; linkedEmployee={id:d.id,...d.data()};
   $("portalLinkHelp").classList.add("hidden");
+  if(!hasEmployeePin(user)){
+   $("loginPanel").classList.add("hidden");$("employeeLoginPanel").classList.add("hidden");$("employeePortal").classList.add("hidden");$("appPanel").classList.add("hidden");
+   $("employeePinSetupPanel").classList.remove("hidden");
+   return;
+  }
+  $("employeePinSetupPanel").classList.add("hidden");
   $("portalEmployeeName").textContent=linkedEmployee.nama||"Pegawai";
   await loadEmployeePortalData();
  }catch(e){
@@ -755,7 +816,18 @@ $("loginBtn").onclick=async()=>{
 $("logoutBtn").onclick=()=>signOut(auth);
 $("sendOtpBtn").onclick=sendEmployeeOtp;
 $("verifyOtpBtn").onclick=verifyEmployeeOtp;
+$("employeePinLoginBtn").onclick=loginEmployeeWithPin;
+$("saveEmployeePinBtn").onclick=saveEmployeePin;
 $("employeeLogoutBtn").onclick=()=>signOut(auth);
+function showLoginPage(which){
+ $("loginPanel").classList.toggle("hidden",which!=="admin");
+ $("employeeLoginPanel").classList.toggle("hidden",which!=="employee");
+ $("employeePortal").classList.add("hidden");
+ $("employeePinSetupPanel").classList.add("hidden");
+}
+$("openEmployeeLogin").onclick=()=>showLoginPage("employee");
+$("openAdminLogin").onclick=()=>showLoginPage("admin");
+
 onAuthStateChanged(auth,async user=>{
  if(user){
   currentUser=user;
@@ -770,8 +842,8 @@ onAuthStateChanged(auth,async user=>{
   }
  }else{
   linkedEmployee=null;
-  $("appPanel").classList.add("hidden");$("employeePortal").classList.add("hidden");
-  $("loginPanel").classList.remove("hidden");$("employeeLoginPanel").classList.remove("hidden");
+  $("appPanel").classList.add("hidden");$("employeePortal").classList.add("hidden");$("employeePinSetupPanel").classList.add("hidden");
+  showLoginPage("admin");
   if(unsubEmployees){unsubEmployees();unsubEmployees=null;}
  }
 });
