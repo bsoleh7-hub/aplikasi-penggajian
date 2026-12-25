@@ -747,18 +747,29 @@ async function loadEmployeePortalData(){
  if(!linkedEmployee)return;
  const range=activePayrollRange();
  $("portalPeriod").textContent=`Periode berjalan: ${range.label} (${range.start} s.d. ${range.end})`;
- const [aSnap,kSnap]=await Promise.all([
-  getDocs(query(collection(db,"attendance"),where("employeeId","==",linkedEmployee.id),where("tanggal",">=",range.start),where("tanggal","<=",range.end))),
-  getDocs(query(collection(db,"kasbon"),where("employeeId","==",linkedEmployee.id),where("tanggal",">=",range.start),where("tanggal","<=",range.end)))
- ]);
- const attend=aSnap.docs.map(d=>d.data()).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
- const kasbon=kSnap.docs.map(d=>d.data()).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
- const hadir=attend.filter(a=>["Hadir","Terlambat"].includes(a.status)).length;
- const totalKasbon=kasbon.reduce((s,k)=>s+Number(k.nominal||0),0);
- $("portalDays").textContent=hadir+" hari";
- $("portalKasbonTotal").textContent=rupiah(totalKasbon);
- $("portalAttendanceRows").innerHTML=attend.length?attend.map(a=>`<tr><td>${escapeHtml(a.tanggal||"-")}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${escapeHtml(a.jamPulang||"-")}</td><td>${Number(a.overtimeHours||0)} jam</td></tr>`).join(""):'<tr><td colspan="5">Belum ada data absensi pada periode ini.</td></tr>';
- $("portalKasbonRows").innerHTML=kasbon.length?kasbon.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td><b>${rupiah(k.nominal)}</b></td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>';
+ try{
+  // Ambil berdasarkan employeeId saja, lalu saring periode di perangkat.
+  // Ini menghindari kebutuhan composite index untuk employeeId + tanggal.
+  const [aSnap,kSnap]=await Promise.all([
+   getDocs(query(collection(db,"attendance"),where("employeeId","==",linkedEmployee.id))),
+   getDocs(query(collection(db,"kasbon"),where("employeeId","==",linkedEmployee.id)))
+  ]);
+  const inRange=x=>String(x.tanggal||"")>=range.start && String(x.tanggal||"")<=range.end;
+  const attend=aSnap.docs.map(d=>d.data()).filter(inRange).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
+  const kasbon=kSnap.docs.map(d=>d.data()).filter(inRange).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
+  const hadir=attend.filter(a=>["Hadir","Terlambat"].includes(a.status)).length;
+  const totalKasbon=kasbon.reduce((sum,k)=>sum+Number(k.nominal||0),0);
+  $("portalDays").textContent=hadir+" hari";
+  $("portalKasbonTotal").textContent=rupiah(totalKasbon);
+  $("portalAttendanceRows").innerHTML=attend.length?attend.map(a=>`<tr><td>${escapeHtml(a.tanggal||"-")}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${escapeHtml(a.jamPulang||"-")}</td><td>${Number(a.overtimeHours||0)} jam</td></tr>`).join(""):'<tr><td colspan="5">Belum ada data absensi pada periode ini.</td></tr>';
+  $("portalKasbonRows").innerHTML=kasbon.length?kasbon.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td><b>${rupiah(k.nominal)}</b></td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>';
+  $("portalLinkHelp").classList.add("hidden");
+ }catch(e){
+  $("portalLinkHelp").classList.remove("hidden");
+  $("portalLinkHelp").textContent="Data portal belum bisa dibaca dari Firebase: "+(e.message||e);
+  $("portalAttendanceRows").innerHTML='<tr><td colspan="5">Gagal memuat data. Periksa izin akses Firestore.</td></tr>';
+  $("portalKasbonRows").innerHTML='<tr><td colspan="3">Gagal memuat data. Periksa izin akses Firestore.</td></tr>';
+ }
 }
 
 async function checkAdmin(user){
