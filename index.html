@@ -301,6 +301,15 @@ td input,td select,td textarea{
 <div class="stat"><span>Total Potongan Periode</span><b id="dashDeduction">Rp0</b></div>
 </div>
 </div>
+<div class="card no-print" id="backupCard">
+<h2>💾 Backup Data Harian</h2>
+<p class="muted">Simpan salinan data pegawai, absensi, dan kasbon ke file JSON agar bisa dipulihkan jika terjadi masalah.</p>
+<div class="actions">
+<button type="button" id="backupNowBtn" class="green">Backup Sekarang</button>
+</div>
+<div class="notice" id="backupStatus" style="margin-top:10px">Backup otomatis akan dibuat saat admin pertama kali membuka aplikasi setiap hari pada perangkat ini.</div>
+<p class="muted" style="font-size:12px;margin-bottom:0">Catatan: backup otomatis berjalan ketika admin membuka aplikasi. Jika aplikasi tidak dibuka, browser tidak dapat mengunduh file di latar belakang.</p>
+</div>
 <div class="card no-print">
 <h2>Menu Utama</h2>
 <div class="tabs">
@@ -976,14 +985,70 @@ async function loadEmployeePortalData(){
  $("portalAttendanceRows").innerHTML=attend.length?attend.map(a=>`<tr><td>${escapeHtml(a.tanggal||"-")}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${escapeHtml(a.jamPulang||"-")}</td><td>${Number(a.overtimeHours||0)} jam</td></tr>`).join(""):'<tr><td colspan="5">Belum ada data absensi pada periode ini.</td></tr>';
  $("portalKasbonRows").innerHTML=kasbon.length?kasbon.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td><b>${rupiah(k.nominal)}</b></td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>';
 }
+function downloadBackupFile(payload, filename){
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=filename;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function createDailyBackup(isAutomatic=false){
+ const btn=$("backupNowBtn");
+ if(btn && btn.disabled)return;
+ if(btn){btn.disabled=true;btn.textContent="Menyiapkan backup...";}
+ try{
+  const [employeeSnap,attendanceSnap,kasbonSnap]=await Promise.all([
+   getDocs(collection(db,"employees")),
+   getDocs(collection(db,"attendance")),
+   getDocs(collection(db,"kasbon"))
+  ]);
+  const now=new Date();
+  const stamp=dateISO(now)+"_"+String(now.getHours()).padStart(2,"0")+String(now.getMinutes()).padStart(2,"0");
+  const payload={
+   application:"TUSUK SATE PENDEKAR JAYA",
+   backupVersion:1,
+   createdAt:now.toISOString(),
+   createdBy:auth.currentUser?.email||"admin",
+   note:"Backup data Firestore. File ini berisi data pegawai, absensi, dan kasbon; tidak berisi password/PIN.",
+   collections:{
+    employees:employeeSnap.docs.map(d=>({id:d.id,...d.data()})),
+    attendance:attendanceSnap.docs.map(d=>({id:d.id,...d.data()})),
+    kasbon:kasbonSnap.docs.map(d=>({id:d.id,...d.data()}))
+   },
+   totals:{
+    employees:employeeSnap.size,
+    attendance:attendanceSnap.size,
+    kasbon:kasbonSnap.size
+   }
+  };
+  downloadBackupFile(payload,`backup-pendekar-jaya-${stamp}.json`);
+  const status=$("backupStatus");
+  if(status)status.textContent=`Backup berhasil dibuat ${now.toLocaleString("id-ID")}. Data: ${employeeSnap.size} pegawai, ${attendanceSnap.size} absensi, ${kasbonSnap.size} kasbon. Simpan file ini di tempat aman.`;
+  if(isAutomatic)localStorage.setItem("pendekarJayaLastAutoBackup",dateISO(now));
+ }catch(e){
+  const status=$("backupStatus");
+  if(status)status.textContent="Backup gagal: "+e.message+". Coba tekan Backup Sekarang.";
+  if(isAutomatic)localStorage.removeItem("pendekarJayaLastAutoBackup");
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent="Backup Sekarang";}
+ }
+}
+async function runDailyBackupIfNeeded(){
+ const todayKey=dateISO(new Date());
+ if(localStorage.getItem("pendekarJayaLastAutoBackup")===todayKey)return;
+ await createDailyBackup(true);
+}
+
 async function checkAdmin(user){
  const userSnap=await getDoc(doc(db,"users",user.uid));
  if(!userSnap.exists()||userSnap.data().role!=="admin"){return false;}
  $("welcome").textContent=userSnap.data().nama||"Admin";
  $("userEmail").textContent=user.email||"";
  $("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");
- await loadEmployees();await loadAttendance();switchTab("dashboardView");await updateDashboard();return true;
+ await loadEmployees();await loadAttendance();switchTab("dashboardView");await updateDashboard();runDailyBackupIfNeeded();return true;
 }
+$("backupNowBtn").onclick=()=>createDailyBackup(false);
 $("loginBtn").onclick=async()=>{
  msg("loginMsg","Sedang masuk...");
  try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}
