@@ -577,6 +577,7 @@ async function loadHistory(){
   $("historyRows").querySelectorAll("[data-history-delete]").forEach(b=>b.onclick=()=>deleteAttendance(b.dataset.historyDelete));
  }catch(e){alert("Gagal memuat riwayat: "+e.message);}
 }
+let editingAttendance = null;
 let editingAttendanceEmployee = null;
 async function openAttendanceEditor(id){
  try{
