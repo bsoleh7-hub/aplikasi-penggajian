@@ -468,7 +468,7 @@ function renderAttendanceRows(){
   <td><span class="employee">${escapeHtml(e.nama)}</span><span class="small">${escapeHtml(e.bidang||"Bidang belum diisi")} · ${escapeHtml(e.noHp||"No. HP belum diisi")}</span><span class="small">Harian ${rupiah(e.dailyRate)} · Borongan ${rupiah(e.pieceworkRate)}/${escapeHtml(e.pieceworkUnit||"unit")}</span></td>
   <td><select data-field="status"><option ${status==="Hadir"?"selected":""}>Hadir</option><option ${status==="Terlambat"?"selected":""}>Terlambat</option><option ${status==="Izin"?"selected":""}>Izin</option><option ${status==="Sakit"?"selected":""}>Sakit</option><option ${status==="Alpa"?"selected":""}>Alpa</option></select></td>
   <td><input data-field="jamMasuk" type="time" value="${escapeHtml(time)}"></td>
-  <td><input data-field="jamPulang" type="time" value="${escapeHtml(old.jamPulang||"")}"></td>
+  <td><input data-field="jamPulang" type="time" value="${escapeHtml(old.jamPulang||"16:00")}"></td>
   <td>${rupiah((status==="Hadir"||status==="Terlambat")?e.dailyRate:0)}</td>
   <td><input data-field="pieceworkQty" type="number" min="0" step="any" value="${escapeHtml(qty)}"></td>
   <td>${rupiah(e.pieceworkRate||0)}</td>
@@ -594,7 +594,7 @@ async function openAttendanceEditor(id){
   $("editAttendanceSummary").innerHTML=`<b>${escapeHtml(a.nama||editingAttendanceEmployee?.nama||"Pegawai")}</b><br>Tanggal: ${escapeHtml(a.tanggal||"-")}<br>Hanya catatan ini yang akan diperbarui.`;
   $("editAttStatus").value=a.status||"Hadir";
   $("editAttIn").value=a.jamMasuk||"07:30";
-  $("editAttOut").value=a.jamPulang||"";
+  $("editAttOut").value=a.jamPulang||"16:00";
   $("editAttQty").value=Number(a.pieceworkQty??a.jumlah??0);
   $("editAttOvertime").value=Number(a.overtimeHours||0);
   $("editAttOvertimeRate").value=Number(a.overtimeRate||$("overtimeRate").value||10000);
