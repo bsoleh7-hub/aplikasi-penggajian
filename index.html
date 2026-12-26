@@ -265,6 +265,15 @@ td input,td select,td textarea{
  <h2>Rincian Kasbon Periode Ini</h2>
  <div class="tablewrap"><table style="min-width:480px"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Nominal</th></tr></thead><tbody id="portalKasbonRows"></tbody></table></div>
 </div>
+<div class="card" id="employeePinChangeCard">
+ <h2>Keamanan Akun</h2>
+ <p class="muted">PIN awal diberikan oleh admin. Ganti PIN ini dengan PIN pribadi agar akun lebih aman.</p>
+ <div class="field"><label>PIN saat ini</label><input id="currentEmployeePin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="Masukkan PIN saat ini"></div>
+ <div class="field" style="margin-top:10px"><label>PIN baru (6 angka)</label><input id="newEmployeePin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Buat PIN baru"></div>
+ <div class="field" style="margin-top:10px"><label>Ulangi PIN baru</label><input id="confirmEmployeePin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Ulangi PIN baru"></div>
+ <div class="actions"><button type="button" id="changeEmployeePinBtn" class="green">Ganti PIN</button></div>
+ <p id="changeEmployeePinMsg" class="muted" aria-live="polite"></p>
+</div>
 <p id="portalLinkHelp" class="notice hidden"></p>
 </section>
 
@@ -422,7 +431,7 @@ td input,td select,td textarea{
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, reauthenticateWithCredential, EmailAuthProvider, updatePassword } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -884,6 +893,33 @@ function activePayrollRange(){
  const end=`${y}-${String(m+1).padStart(2,"0")}-${String(endDay).padStart(2,"0")}`;
  return {start,end,label:first?"Tanggal 1–15":"Tanggal 16–akhir bulan"};
 }
+async function changeEmployeePin(){
+ const user=auth.currentUser;
+ const currentPin=$("currentEmployeePin").value.trim();
+ const newPin=$("newEmployeePin").value.trim();
+ const confirmPin=$("confirmEmployeePin").value.trim();
+ if(!user || !linkedEmployee){msg("changeEmployeePinMsg","Sesi pegawai tidak ditemukan. Silakan login kembali.",true);return;}
+ if(!/^\d{6}$/.test(currentPin)){msg("changeEmployeePinMsg","PIN saat ini harus 6 angka.",true);return;}
+ if(!/^\d{6}$/.test(newPin)){msg("changeEmployeePinMsg","PIN baru harus tepat 6 angka.",true);return;}
+ if(newPin===currentPin){msg("changeEmployeePinMsg","PIN baru harus berbeda dari PIN saat ini.",true);return;}
+ if(newPin!==confirmPin){msg("changeEmployeePinMsg","Ulangan PIN baru tidak sama.",true);return;}
+ const btn=$("changeEmployeePinBtn");btn.disabled=true;
+ try{
+  msg("changeEmployeePinMsg","Memverifikasi PIN saat ini...");
+  const credential=EmailAuthProvider.credential(user.email,currentPin);
+  await reauthenticateWithCredential(user,credential);
+  await updatePassword(user,newPin);
+  $("currentEmployeePin").value=$("newEmployeePin").value=$("confirmEmployeePin").value="";
+  msg("changeEmployeePinMsg","PIN berhasil diganti. Gunakan PIN baru untuk login berikutnya.");
+ }catch(e){
+  let message="Gagal mengganti PIN: "+e.message;
+  if(e.code==="auth/invalid-credential"||e.code==="auth/wrong-password") message="PIN saat ini salah. Periksa kembali PIN yang dimasukkan.";
+  if(e.code==="auth/requires-recent-login") message="Sesi login sudah terlalu lama. Keluar, login kembali dengan PIN saat ini, lalu ulangi penggantian PIN.";
+  if(e.code==="auth/weak-password") message="PIN baru ditolak Firebase. Gunakan 6 angka yang tidak mudah ditebak.";
+  msg("changeEmployeePinMsg",message,true);
+ }finally{btn.disabled=false;}
+}
+
 async function checkEmployeePortal(user){
  $("loginPanel").classList.add("hidden");$("appPanel").classList.add("hidden");
  $("employeeLoginPanel").classList.add("hidden");$("employeePortal").classList.remove("hidden");
@@ -967,6 +1003,7 @@ async function logoutToScreen(){
  }catch(e){alert("Gagal keluar: "+e.message);}
 }
 $("employeeLogoutBtn").onclick=logoutToScreen;
+$("changeEmployeePinBtn").onclick=changeEmployeePin;
 function showLoginPage(which){
  $("loginPanel").classList.toggle("hidden",which!=="admin");
  $("employeeLoginPanel").classList.toggle("hidden",which!=="employee");
