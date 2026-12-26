@@ -860,12 +860,15 @@ async function loadEmployeePortalData(){
  if(!linkedEmployee)return;
  const range=activePayrollRange();
  $("portalPeriod").textContent=`Periode berjalan: ${range.label} (${range.start} s.d. ${range.end})`;
+ // Ambil data berdasarkan employeeId saja agar Firestore tidak meminta
+ // composite index employeeId + tanggal. Penyaringan periode dilakukan di perangkat.
  const [aSnap,kSnap]=await Promise.all([
-  getDocs(query(collection(db,"attendance"),where("employeeId","==",linkedEmployee.id),where("tanggal",">=",range.start),where("tanggal","<=",range.end))),
-  getDocs(query(collection(db,"kasbon"),where("employeeId","==",linkedEmployee.id),where("tanggal",">=",range.start),where("tanggal","<=",range.end)))
+  getDocs(query(collection(db,"attendance"),where("employeeId","==",linkedEmployee.id))),
+  getDocs(query(collection(db,"kasbon"),where("employeeId","==",linkedEmployee.id)))
  ]);
- const attend=aSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
- const kasbon=kSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
+ const inRange=row=>String(row.tanggal||"")>=range.start && String(row.tanggal||"")<=range.end;
+ const attend=aSnap.docs.map(d=>({id:d.id,...d.data()})).filter(inRange).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
+ const kasbon=kSnap.docs.map(d=>({id:d.id,...d.data()})).filter(inRange).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
  const hadir=attend.filter(a=>["Hadir","Terlambat"].includes(a.status)).length;
  const totalKasbon=kasbon.reduce((sum,k)=>sum+Number(k.nominal||0),0);
  const daily=attend.reduce((sum,a)=>sum+Number(a.dailyAmount??(["Hadir","Terlambat"].includes(a.status)?linkedEmployee.dailyRate||0:0)),0);
