@@ -154,6 +154,60 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
   #dashboardView .tabs button{min-height:52px;text-align:left;padding:14px 16px}
 }
 
+
+/* ===== PROFESSIONAL TABLE: zebra rows for all tables ===== */
+.tablewrap{
+  overflow-x:auto;
+  border:1px solid #dce5f0;
+  border-radius:12px;
+  background:#fff;
+  box-shadow:0 3px 12px rgba(16,38,74,.045);
+  -webkit-overflow-scrolling:touch;
+}
+table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  background:#fff;
+}
+thead th, th{
+  background:linear-gradient(180deg,#1d4f91 0%,#123b70 100%);
+  color:#fff;
+  font-weight:700;
+  padding:12px 10px;
+  border:0;
+  border-bottom:1px solid #0d315f;
+  text-align:left;
+  white-space:nowrap;
+}
+thead th:first-child{border-top-left-radius:8px}
+thead th:last-child{border-top-right-radius:8px}
+tbody tr:nth-child(odd){background:#fff}
+tbody tr:nth-child(even){background:#edf3fa}
+tbody td{
+  padding:10px;
+  border:0;
+  border-bottom:1px solid #e1e8f1;
+  color:#26364b;
+  transition:background-color .15s ease;
+}
+tbody tr:hover{background:#dceaff}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:transparent}
+td input,td select,td textarea{
+  background:rgba(255,255,255,.92);
+  border-color:#cbd8e8;
+}
+@media(max-width:650px){
+  thead th,th{padding:10px 9px;font-size:11px}
+  tbody td{padding:9px;font-size:12px}
+}
+@media print{
+  .tablewrap{overflow:visible;border:0;box-shadow:none}
+  tbody tr:nth-child(even){background:#edf3fa!important}
+  thead th,th{background:#e7edf5!important;color:#172033!important}
+}
+
 </style>
 </head>
 <body>
