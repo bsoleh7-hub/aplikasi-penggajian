@@ -356,6 +356,126 @@ a{color:#e8c96e}
   tbody td{color:#111!important}
 }
 
+
+/* ===== EXECUTIVE MOBILE DASHBOARD: visual-only refinement ===== */
+#appPanel>.right.card{
+  align-items:center;
+  padding:16px 18px;
+  border:1px solid rgba(216,185,95,.34);
+  border-radius:16px;
+  background:linear-gradient(115deg,#242532 0%,#1b1d27 65%,#30291e 100%);
+  box-shadow:0 9px 24px rgba(0,0,0,.24);
+}
+#appPanel>.right.card #welcome{
+  display:block;color:#f1d889;font-size:17px;letter-spacing:.15px;
+}
+#appPanel>.right.card #userEmail{
+  margin-top:4px;font-size:12px;color:#aaaab5!important;
+}
+#appPanel>.right.card #logoutBtn{
+  min-width:88px;padding:11px 17px;
+  color:#f0d889!important;background:#302e38!important;
+  border:1px solid #665936!important;border-radius:11px;
+}
+#dashboardView>.card:first-child{
+  padding:21px;
+  border:1px solid #494354;
+  border-radius:20px;
+  background:
+    radial-gradient(circle at 100% 0%,rgba(214,179,83,.12),transparent 34%),
+    linear-gradient(145deg,#222430 0%,#191b25 100%);
+  box-shadow:0 14px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.025);
+}
+#dashboardView>.card:first-child h2{
+  color:#f1d889;font-size:23px;letter-spacing:-.3px;
+  margin-bottom:19px;
+}
+#dashboardView>.card:first-child h2:before{
+  width:6px;height:29px;
+  background:linear-gradient(180deg,#f4dc91,#a9802f);
+  box-shadow:0 0 14px rgba(226,190,93,.24);
+}
+#dashboardView .summary{gap:12px}
+#dashboardView .stat{
+  min-height:116px;padding:17px 15px 15px 18px;
+  border:1px solid #454451!important;border-radius:17px;
+  background:linear-gradient(145deg,#2a2c39 0%,#20222d 100%)!important;
+  box-shadow:0 8px 19px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035);
+}
+#dashboardView .stat:before{
+  width:4px;background:linear-gradient(180deg,#f0d47e,#9d792f);
+  opacity:1;border-radius:0 5px 5px 0;
+}
+#dashboardView .stat:after{
+  right:13px;top:9px;color:#e6c66d;opacity:.11;font-size:30px;
+}
+#dashboardView .stat:nth-child(1):after{content:"♙"}
+#dashboardView .stat:nth-child(2):after{content:"Rp"}
+#dashboardView .stat:nth-child(3):after{content:"↗"}
+#dashboardView .stat:nth-child(4):after{content:"−"}
+#dashboardView .stat span{
+  color:#c7c3b8!important;font-size:11px;font-weight:700;
+  letter-spacing:.2px;line-height:1.4;max-width:90%;
+}
+#dashboardView .stat b{
+  color:#f2d989!important;font-size:clamp(20px,3vw,25px);
+  font-weight:800;letter-spacing:-.35px;margin-top:11px;
+}
+#dashboardView>#backupCard,
+#dashboardView>.card:nth-child(2){
+  position:relative;overflow:hidden;
+  padding:20px 21px;
+  border:1px solid #514833;border-radius:19px;
+  background:
+    radial-gradient(circle at 100% 0%,rgba(218,185,93,.10),transparent 36%),
+    linear-gradient(145deg,#222430 0%,#191b25 100%);
+  box-shadow:0 12px 28px rgba(0,0,0,.24);
+}
+#backupCard h2{
+  display:flex;align-items:center;gap:10px;
+  color:#f1d889;font-size:20px;margin-bottom:12px;
+}
+#backupCard>p.muted{
+  color:#b7b5bd!important;line-height:1.55;font-size:13px;
+}
+#backupCard .actions{margin-top:15px}
+#backupCard #backupNowBtn{
+  min-height:49px;padding:13px 20px;border-radius:12px;
+  color:#211a0c!important;
+  background:linear-gradient(135deg,#f3dc91 0%,#d4ad4d 55%,#ad812d 100%)!important;
+  border:1px solid #f0d27a!important;
+  box-shadow:0 7px 18px rgba(205,166,67,.2),inset 0 1px 0 rgba(255,255,255,.35);
+}
+#backupCard #backupStatus{
+  padding:13px 14px!important;margin-top:13px!important;
+  border:1px solid #76602f!important;border-radius:12px!important;
+  background:linear-gradient(135deg,#3a321f,#2b281f)!important;
+  color:#efdfa9!important;line-height:1.5;font-size:12px;
+  overflow-wrap:anywhere;
+}
+#backupCard>p.muted:last-child{
+  margin-top:13px!important;font-size:11px!important;
+  color:#92939f!important;line-height:1.5;
+}
+#dashboardView>.card:last-child{
+  border-color:#494354;
+}
+@media(max-width:650px){
+  #appPanel>.right.card{padding:14px 15px;margin-bottom:13px}
+  #appPanel>.right.card #welcome{font-size:16px}
+  #dashboardView>.card:first-child{padding:18px 16px;border-radius:18px}
+  #dashboardView>.card:first-child h2{font-size:22px;margin-bottom:16px}
+  #dashboardView .summary{gap:10px}
+  #dashboardView .stat{min-height:108px;padding:15px 11px 13px 14px;border-radius:15px}
+  #dashboardView .stat span{font-size:10px;line-height:1.35;max-width:92%}
+  #dashboardView .stat b{font-size:19px;margin-top:9px}
+  #dashboardView>#backupCard,#dashboardView>.card:nth-child(2){
+    padding:18px 16px;border-radius:17px;
+  }
+  #backupCard h2{font-size:18px}
+  #backupCard #backupNowBtn{width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -399,6 +519,7 @@ a{color:#e8c96e}
   <div class="stat"><span>Upah Borongan</span><b id="portalPieceTotal">Rp0</b></div>
   <div class="stat"><span>Upah Lembur</span><b id="portalOvertimeTotal">Rp0</b></div>
   <div class="stat"><span>Potongan Keterlambatan</span><b id="portalDeductionTotal">Rp0</b></div>
+  <div class="stat"><span>Total Gaji Kotor</span><b id="portalGrossTotal">Rp0</b></div>
  </div>
  <div class="stat" style="margin-top:10px;background:#eaf8f0;border-color:#ccebd9">
   <span>Estimasi Gaji Bersih (setelah kasbon)</span><b id="portalNetEstimate" style="color:#138a55;font-size:23px">Rp0</b>
@@ -660,7 +781,8 @@ function getRowData(id){
  const lateMinutes=lateMinutesFromTime(jamMasuk);
  const overtimeHours=Math.max(0,Number(val("overtimeHours"))||0);
  const overtimeRate=Math.max(0,Number($("overtimeRate").value)||0);
- const lateDeduction=lateDeductionFor(employee,jamMasuk);
+ if(!status)return null; // Baris tanpa status tidak disimpan sebagai absensi.
+ const lateDeduction=(status==="Hadir"||status==="Terlambat")?lateDeductionFor(employee,jamMasuk):0;
  const daily=(status==="Hadir"||status==="Terlambat")?Number(employee.dailyRate||0):0;
  const qty=Math.max(0,Number(val("pieceworkQty"))||0);
  const pieceRate=Math.max(0,Number(employee.pieceworkRate||0));
@@ -680,13 +802,13 @@ function renderAttendanceRows(){
  const date=$("workDate").value;
  tbody.innerHTML=active.map(e=>{
   const old=attendanceCache.find(a=>a.employeeId===e.id&&a.tanggal===date)||{};
-  const status=old.status||"Hadir", time=old.jamMasuk||"07:30";
+  const status=old.status||"", time=old.jamMasuk||"";
   const qty=old.pieceworkQty??old.jumlah??0, overtime=old.overtimeHours??0;
   const late=lateMinutesFromTime(time), deduction=old.lateDeduction??lateDeductionFor(e,time);
   const total=(status==="Hadir"||status==="Terlambat"?Number(e.dailyRate||0):0)+Number(qty)*Number(e.pieceworkRate||0)+Number(overtime)*Number($("overtimeRate").value||0)-Number(deduction);
   return `<tr data-employee="${escapeHtml(e.id)}">
   <td><span class="employee">${escapeHtml(e.nama)}</span><span class="small">${escapeHtml(e.bidang||"Bidang belum diisi")} · ${escapeHtml(e.noHp||"No. HP belum diisi")}</span><span class="small">Harian ${rupiah(e.dailyRate)} · Borongan ${rupiah(e.pieceworkRate)}/${escapeHtml(e.pieceworkUnit||"unit")}</span></td>
-  <td><select data-field="status"><option ${status==="Hadir"?"selected":""}>Hadir</option><option ${status==="Terlambat"?"selected":""}>Terlambat</option><option ${status==="Izin"?"selected":""}>Izin</option><option ${status==="Sakit"?"selected":""}>Sakit</option><option ${status==="Alpa"?"selected":""}>Alpa</option></select></td>
+  <td><select data-field="status"><option value="" ${status===""?"selected":""}>-- Pilih status --</option><option ${status==="Hadir"?"selected":""}>Hadir</option><option ${status==="Terlambat"?"selected":""}>Terlambat</option><option ${status==="Izin"?"selected":""}>Izin</option><option ${status==="Sakit"?"selected":""}>Sakit</option><option ${status==="Alpa"?"selected":""}>Alpa</option></select></td>
   <td><input data-field="jamMasuk" type="time" value="${escapeHtml(time)}"></td>
   <td><input data-field="jamPulang" type="time" value="${escapeHtml(old.jamPulang||"16:00")}"></td>
   <td>${rupiah((status==="Hadir"||status==="Terlambat")?e.dailyRate:0)}</td>
@@ -705,9 +827,10 @@ function updateRowDisplays(){
  document.querySelectorAll("#attendanceRows tr[data-employee]").forEach(tr=>{
   const id=tr.dataset.employee, e=employees.find(x=>x.id===id); if(!e)return;
   const val=n=>tr.querySelector(`[data-field="${n}"]`)?.value||"";
-  const status=val("status"), late=lateMinutesFromTime(val("jamMasuk"));
-  const ded=lateDeductionFor(e,val("jamMasuk"));
-  const daily=(status==="Hadir"||status==="Terlambat")?Number(e.dailyRate||0):0;
+  const status=val("status"), isPresent=(status==="Hadir"||status==="Terlambat");
+  const late=isPresent?lateMinutesFromTime(val("jamMasuk")):0;
+  const ded=isPresent?lateDeductionFor(e,val("jamMasuk")):0;
+  const daily=isPresent?Number(e.dailyRate||0):0;
   const piece=(Number(val("pieceworkQty"))||0)*Number(e.pieceworkRate||0);
   const ot=(Number(val("overtimeHours"))||0)*(Number($("overtimeRate").value)||0);
   tr.querySelector(".lateDisplay").textContent=late;
@@ -734,13 +857,18 @@ async function saveAll(){
  const date=$("workDate").value;if(!date){alert("Pilih tanggal kerja.");return;}
  const btn=$("saveAllBtn");btn.disabled=true;btn.textContent="Menyimpan...";
  try{
-  const batchRows=employees.filter(e=>e.active!==false).map(e=>getRowData(e.id)).filter(Boolean);
+  const activeEmployees=employees.filter(e=>e.active!==false);
+  const batchRows=activeEmployees.map(e=>getRowData(e.id)).filter(Boolean);
+  if(!batchRows.length){
+   alert("Belum ada absensi yang dipilih. Pilih status kehadiran pegawai terlebih dahulu; data kosong tidak akan disimpan.");
+   return;
+  }
   for(const data of batchRows){
    const id=attendanceDocId(date,data.employeeId);
    await setDoc(doc(db,"attendance",id),{...data,dibuatPada:serverTimestamp()},{merge:true});
   }
   await loadAttendance();
-  alert(`Berhasil menyimpan ${batchRows.length} pegawai untuk ${date}.`);
+  alert(`Berhasil menyimpan ${batchRows.length} absensi untuk ${date}. ${activeEmployees.length-batchRows.length} pegawai yang belum dipilih statusnya dilewati.`);
  }catch(e){alert("Gagal menyimpan: "+e.message);}
  finally{btn.disabled=false;btn.textContent="Simpan Semua Pegawai";}
 }
@@ -937,7 +1065,7 @@ function printReceipt(x,month,period,docs,kasbonDocs){
  const days=details.filter(a=>["Hadir","Terlambat"].includes(a.status)).length;
  const totalOvertimeHours=details.reduce((s,a)=>s+Number(a.overtimeHours||0),0);
  const totalKasbon=kasbonDetails.reduce((s,k)=>s+Number(k.nominal||0),0);
- const html=`<!doctype html><html><head><meta charset="utf-8"><title>Struk Gaji</title><style>body{font-family:Arial;padding:24px;color:#111}.paper{max-width:520px;margin:auto}h2{text-align:center;margin-bottom:4px}.muted{text-align:center;color:#555;font-size:12px}.line{border-top:1px dashed #777;margin:14px 0}.r{display:flex;justify-content:space-between;padding:5px 0;gap:12px}.total{font-weight:bold;font-size:18px;border-top:1px solid #111;padding-top:10px}table{width:100%;border-collapse:collapse;font-size:12px}td{padding:5px;border-bottom:1px solid #ddd}@media print{button{display:none}}</style></head><body><div class="paper"><h2>STRUK PENGGAJIAN</h2><div class="muted">Periode ${periodLabel(month,period)}</div><div class="line"></div><div class="r"><b>Nama Pegawai</b><b>${escapeHtml(x.nama)}</b></div><div class="r"><span>Jumlah hari hadir</span><span>${days} hari</span></div><div class="r"><span>Total jam lembur</span><span>${totalOvertimeHours} jam</span></div><div class="line"></div><div class="r"><span>Upah harian</span><b>${rupiah(x.daily)}</b></div><div class="r"><span>Upah borongan</span><b>${rupiah(x.piece)}</b></div><div class="r"><span>Upah lemburan</span><b>${rupiah(x.overtime)}</b></div><div class="r"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="r"><span>Potongan kasbon</span><b>-${rupiah(totalKasbon)}</b></div><div class="line"></div><div class="r total"><span>GAJI BERSIH</span><span>${rupiah(x.total-totalKasbon)}</span></div><div class="line"></div><h3>Rincian Kasbon Periode Ini</h3><table><tbody>${kasbonDetails.length?kasbonDetails.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td style="text-align:right">${rupiah(k.nominal)}</td></tr>`).join(""):'<tr><td>Tidak ada kasbon pada periode ini.</td></tr>'}</tbody></table><h3 style="margin-top:18px">Rincian Kehadiran</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>Lembur ${Number(a.overtimeHours||0)} jam</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table><p class="muted" style="margin-top:24px">Dokumen ini dicetak dari aplikasi Manajemen Penggajian.</p><button onclick="window.print()">Cetak</button></div></body></html>`;
+ const html=`<!doctype html><html><head><meta charset="utf-8"><title>Struk Gaji</title><style>body{font-family:Arial;padding:24px;color:#111}.paper{max-width:520px;margin:auto}h2{text-align:center;margin-bottom:4px}.muted{text-align:center;color:#555;font-size:12px}.line{border-top:1px dashed #777;margin:14px 0}.r{display:flex;justify-content:space-between;padding:5px 0;gap:12px}.total{font-weight:bold;font-size:18px;border-top:1px solid #111;padding-top:10px}table{width:100%;border-collapse:collapse;font-size:12px}td{padding:5px;border-bottom:1px solid #ddd}@media print{button{display:none}}</style></head><body><div class="paper"><h2>STRUK PENGGAJIAN</h2><div class="muted">Periode ${periodLabel(month,period)}</div><div class="line"></div><div class="r"><b>Nama Pegawai</b><b>${escapeHtml(x.nama)}</b></div><div class="r"><span>Jumlah hari hadir</span><span>${days} hari</span></div><div class="r"><span>Total jam lembur</span><span>${totalOvertimeHours} jam</span></div><div class="line"></div><div class="r"><span>Upah harian</span><b>${rupiah(x.daily)}</b></div><div class="r"><span>Upah borongan</span><b>${rupiah(x.piece)}</b></div><div class="r"><span>Upah lemburan</span><b>${rupiah(x.overtime)}</b></div><div class="r"><span>Total gaji kotor</span><b>${rupiah(x.daily+x.piece+x.overtime)}</b></div><div class="r"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="r"><span>Potongan kasbon</span><b>-${rupiah(totalKasbon)}</b></div><div class="line"></div><div class="r total"><span>GAJI BERSIH</span><span>${rupiah(x.total-totalKasbon)}</span></div><div class="line"></div><h3>Rincian Kasbon Periode Ini</h3><table><tbody>${kasbonDetails.length?kasbonDetails.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td style="text-align:right">${rupiah(k.nominal)}</td></tr>`).join(""):'<tr><td>Tidak ada kasbon pada periode ini.</td></tr>'}</tbody></table><h3 style="margin-top:18px">Rincian Kehadiran</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>Lembur ${Number(a.overtimeHours||0)} jam</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table><p class="muted" style="margin-top:24px">Dokumen ini dicetak dari aplikasi Manajemen Penggajian.</p><button onclick="window.print()">Cetak</button></div></body></html>`;
  const w=window.open("","_blank");if(!w){alert("Izinkan pop-up browser untuk mencetak struk.");return;}w.document.write(html);w.document.close();
 }
 function populateKasbonEmployees(){
@@ -1122,13 +1250,15 @@ async function loadEmployeePortalData(){
  const piece=attend.reduce((sum,a)=>sum+Number(a.pieceworkTotal??(Number(a.pieceworkQty??a.jumlah??0)*Number(a.pieceworkRate??linkedEmployee.pieceworkRate??0))),0);
  const overtime=attend.reduce((sum,a)=>sum+Number(a.overtimeTotal??(Number(a.overtimeHours||0)*Number(a.overtimeRate||0))),0);
  const deduction=attend.reduce((sum,a)=>sum+Number(a.lateDeduction||0),0);
- const net=Math.max(0,daily+piece+overtime-deduction-totalKasbon);
+ const gross=daily+piece+overtime;
+ const net=Math.max(0,gross-deduction-totalKasbon);
  $("portalDays").textContent=hadir+" hari";
  $("portalKasbonTotal").textContent=rupiah(totalKasbon);
  $("portalDailyTotal").textContent=rupiah(daily);
  $("portalPieceTotal").textContent=rupiah(piece);
  $("portalOvertimeTotal").textContent=rupiah(overtime);
  $("portalDeductionTotal").textContent=rupiah(deduction);
+ $("portalGrossTotal").textContent=rupiah(gross);
  $("portalNetEstimate").textContent=rupiah(net);
  $("portalAttendanceRows").innerHTML=attend.length?attend.map(a=>`<tr><td>${escapeHtml(a.tanggal||"-")}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${escapeHtml(a.jamPulang||"-")}</td><td>${Number(a.overtimeHours||0)} jam</td></tr>`).join(""):'<tr><td colspan="5">Belum ada data absensi pada periode ini.</td></tr>';
  $("portalKasbonRows").innerHTML=kasbon.length?kasbon.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td><b>${rupiah(k.nominal)}</b></td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>';
