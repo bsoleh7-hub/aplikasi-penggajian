@@ -241,7 +241,8 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 <div class="card no-print">
 <h2>Menu Utama</h2>
 <div class="tabs">
-<button data-tab="payrollView">Penggajian &amp; Struk</button>
+<button data-tab="attendanceInputView">Absensi</button>
+<button data-tab="payrollView" class="secondary">Penggajian &amp; Struk</button>
 <button data-tab="employeeView" class="secondary">Data Pegawai</button>
 <button data-tab="attendanceHistoryView" class="secondary">Riwayat Absensi</button>
 <button data-tab="kasbonView" class="secondary">Kasbon Pegawai</button>
@@ -249,11 +250,11 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 </div>
 </section>
 
-<section id="payrollView" class="hidden">
+<section id="attendanceInputView" class="hidden">
 <div class="actions no-print"><button class="secondary" data-tab="dashboardView">← Dashboard</button></div>
 <div class="card no-print">
-<h2>Input Penggajian Harian</h2>
-<div class="notice">Semua pegawai aktif ditampilkan sekaligus. Isi kolom harian, borongan, dan lemburan, lalu tekan Simpan Semua. Jam masuk setelah pukul 07.30 dihitung terlambat. Potongan per kejadian: perempuan Rp6.000 dan laki-laki Rp7.000.</div>
+<h2>Input Absensi Harian</h2>
+<div class="notice">Semua pegawai aktif ditampilkan sekaligus. Isi status kehadiran, jam masuk/pulang, borongan, dan lemburan, lalu tekan Simpan Semua. Jam masuk setelah pukul 07.30 dihitung terlambat. Potongan per kejadian: perempuan Rp6.000 dan laki-laki Rp7.000.</div>
 <div class="grid">
 <div class="field"><label>Tanggal kerja</label><input type="date" id="workDate"></div>
 <div class="field"><label>Periode struk otomatis</label><input id="periodDisplay" type="text" readonly></div>
@@ -273,11 +274,15 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 </div>
 </div>
 
+</section>
+
+<section id="payrollView" class="hidden">
+<div class="actions no-print"><button class="secondary" data-tab="dashboardView">← Dashboard</button></div>
 <div class="card">
 <h2>Rekap Penggajian &amp; Struk</h2>
 <div class="grid no-print">
 <div class="field"><label>Bulan</label><input type="month" id="reportMonth"></div>
-<div class="field"><label>Periode rekap otomatis</label><input id="reportPeriodDisplay" type="text" readonly></div>
+<div class="field"><label>Periode penggajian</label><select id="reportPeriod"><option value="1-15">Tanggal 1–15</option><option value="16-akhir">Tanggal 16–akhir bulan</option></select></div>
 </div>
 <div class="actions no-print"><button id="refreshReport" class="secondary">Tampilkan Rekap</button></div>
 <div class="summary" id="summary"></div>
@@ -311,7 +316,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 <h2>Riwayat Absensi</h2>
 <div class="grid">
 <div class="field"><label>Bulan</label><input type="month" id="historyMonth"></div>
-<div class="field"><label>Petunjuk</label><div class="muted">Tekan Edit untuk memuat absensi tanggal tersebut ke formulir penggajian. Setelah diperbaiki, tekan Simpan Semua Pegawai.</div></div>
+<div class="field"><label>Petunjuk</label><div class="muted">Tekan Edit untuk mengubah satu catatan absensi pegawai yang dipilih.</div></div>
 </div>
 <div class="actions no-print"><button id="loadHistoryBtn" class="secondary">Tampilkan Riwayat</button></div>
 <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Status</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Lembur</th><th>Potongan</th><th>Total</th><th class="no-print">Aksi</th></tr></thead><tbody id="historyRows"><tr><td colspan="9">Pilih bulan untuk melihat riwayat.</td></tr></tbody></table></div>
@@ -388,10 +393,11 @@ const today = new Date();
 const dateISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 $("workDate").value = dateISO(today);
 $("reportMonth").value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}`;
+$("reportPeriod").value = getPeriodKey(dateISO(today));
 $("historyMonth").value = $("reportMonth").value;
 if($("kasbonDate")) $("kasbonDate").value=dateISO(today);
 syncPeriodDisplays();
-let employees = [], attendanceCache = [], currentUser = null, activeTab = "payrollView";
+let employees = [], attendanceCache = [], currentUser = null, activeTab = "dashboardView";
 let unsubEmployees = null, unsubAttendance = null;
 let rowValues = {};
 let linkedEmployee = null;
@@ -412,7 +418,6 @@ function syncPeriodDisplays(){
  const period=getPeriodKey(date);
  const label=period==="1-15"?"Tanggal 1–15":"Tanggal 16–akhir bulan";
  if($("periodDisplay")) $("periodDisplay").value=label;
- if($("reportPeriodDisplay")) $("reportPeriodDisplay").value=label;
  if(date && $("reportMonth")) $("reportMonth").value=date.slice(0,7);
 }
 function attendanceDocId(date, employeeId){return `${date}_${employeeId}`;}
@@ -655,7 +660,7 @@ async function deleteAttendance(id){
 }
 async function updateDashboard(){
  $("dashEmployees").textContent=employees.filter(e=>e.active!==false).length;
- const month=$("reportMonth").value,period=getPeriodKey($("workDate").value);
+ const month=$("reportMonth").value,period=$("reportPeriod").value;
  if(!month)return;
  try{
   const start=period==="1-15"?`${month}-01`:`${month}-16`;
@@ -668,7 +673,7 @@ async function updateDashboard(){
  }catch(e){console.warn("Dashboard summary:",e.message);}
 }
 async function getReportData(){
- const month=$("reportMonth").value,period=getPeriodKey($("workDate").value);
+ const month=$("reportMonth").value,period=$("reportPeriod").value;
  if(!month){alert("Pilih bulan.");return;}
  const start=period==="1-15"?`${month}-01`:`${month}-16`;
  const end=period==="1-15"?`${month}-15`:`${month}-31`;
@@ -753,6 +758,7 @@ async function loadKasbon(){
 function switchTab(tab){
  activeTab=tab;
  $("dashboardView").classList.toggle("hidden",tab!=="dashboardView");
+ $("attendanceInputView").classList.toggle("hidden",tab!=="attendanceInputView");
  $("payrollView").classList.toggle("hidden",tab!=="payrollView");
  $("employeeView").classList.toggle("hidden",tab!=="employeeView");
  $("attendanceHistoryView").classList.toggle("hidden",tab!=="attendanceHistoryView");
@@ -951,6 +957,7 @@ $("cancelEdit").onclick=clearEmployeeForm;
 $("refreshReport").onclick=()=>getReportData().then(updateDashboard).catch(e=>alert("Gagal membuat rekap: "+e.message));
 $("loadHistoryBtn").onclick=loadHistory;
 $("reportMonth").onchange=updateDashboard;
+$("reportPeriod").onchange=updateDashboard;
 $("saveKasbonBtn").onclick=saveKasbon;
 $("resetKasbonBtn").onclick=clearKasbonForm;
 $("refreshKasbonBtn").onclick=loadKasbon;
