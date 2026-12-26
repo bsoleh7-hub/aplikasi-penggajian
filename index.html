@@ -181,7 +181,7 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 
 <section id="employeePortal" class="portal hidden">
 <div class="portal-head">
- <div class="right"><div><h2 style="margin:0 0 5px;color:#fff">Portal Pegawai</h2><div id="portalEmployeeName">Pegawai</div><div id="portalPeriod" class="small" style="color:#e8f2ff"></div></div><button id="employeeLogoutBtn" class="secondary">Keluar</button></div>
+ <div class="right"><div><h2 style="margin:0 0 5px;color:#fff">Portal Pegawai</h2><div class="small" style="color:#e8f2ff">Selamat datang,</div><div id="portalEmployeeName" style="font-size:20px;font-weight:700">Pegawai</div><div id="portalPeriod" class="small" style="color:#e8f2ff"></div></div><button id="employeeLogoutBtn" class="secondary">Keluar</button></div>
 </div>
 <div class="card">
  <h2>Ringkasan Periode Berjalan</h2>
@@ -189,6 +189,19 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
   <div class="stat"><span>Total Kehadiran</span><b id="portalDays">0 hari</b></div>
   <div class="stat"><span>Total Kasbon Periode Ini</span><b id="portalKasbonTotal">Rp0</b></div>
  </div>
+</div>
+<div class="card">
+ <h2>Estimasi Gaji Periode Ini</h2>
+ <div class="portal-stat">
+  <div class="stat"><span>Upah Harian</span><b id="portalDailyTotal">Rp0</b></div>
+  <div class="stat"><span>Upah Borongan</span><b id="portalPieceTotal">Rp0</b></div>
+  <div class="stat"><span>Upah Lembur</span><b id="portalOvertimeTotal">Rp0</b></div>
+  <div class="stat"><span>Potongan Keterlambatan</span><b id="portalDeductionTotal">Rp0</b></div>
+ </div>
+ <div class="stat" style="margin-top:10px;background:#eaf8f0;border-color:#ccebd9">
+  <span>Estimasi Gaji Bersih (setelah kasbon)</span><b id="portalNetEstimate" style="color:#138a55;font-size:23px">Rp0</b>
+ </div>
+ <p class="muted" style="margin:10px 0 0">Estimasi berdasarkan absensi, borongan, lembur, dan kasbon yang sudah dicatat admin. Nilai dapat berubah jika ada koreksi data.</p>
 </div>
 <div class="card">
  <h2>Riwayat Absensi</h2>
@@ -199,6 +212,15 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
  <div class="tablewrap"><table style="min-width:480px"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Nominal</th></tr></thead><tbody id="portalKasbonRows"></tbody></table></div>
 </div>
 <p id="portalLinkHelp" class="notice hidden"></p>
+</section>
+
+<section id="logoutPanel" class="card login hidden">
+ <h2>Anda Telah Keluar</h2>
+ <p class="muted">Sesi akun sudah ditutup dengan aman.</p>
+ <div class="actions">
+  <button id="logoutAdminLoginBtn" class="green">Login Admin</button>
+  <button id="logoutEmployeeLoginBtn" class="secondary">Login Pegawai</button>
+ </div>
 </section>
 
 <section id="appPanel" class="hidden">
@@ -295,6 +317,26 @@ td input,td select{padding:8px;font-size:13px;min-width:85px}
 <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama Pegawai</th><th>Status</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Lembur</th><th>Potongan</th><th>Total</th><th class="no-print">Aksi</th></tr></thead><tbody id="historyRows"><tr><td colspan="9">Pilih bulan untuk melihat riwayat.</td></tr></tbody></table></div>
 </div>
 </section>
+<section id="attendanceEditView" class="hidden">
+ <div class="actions no-print"><button class="secondary" data-tab="attendanceHistoryView">← Kembali ke Riwayat Absensi</button></div>
+ <div class="card">
+  <h2>Edit Absensi Pegawai</h2>
+  <p class="muted">Halaman ini hanya mengubah satu catatan absensi pegawai yang dipilih. Data pegawai lain tidak akan disentuh.</p>
+  <div id="editAttendanceSummary" class="notice">Pilih catatan absensi dari Riwayat Absensi.</div>
+  <div id="editAttendanceForm" class="grid hidden">
+   <div class="field"><label>Status Absensi</label><select id="editAttStatus"><option>Hadir</option><option>Terlambat</option><option>Izin</option><option>Sakit</option><option>Alpa</option></select></div>
+   <div class="field"><label>Jam Masuk</label><input type="time" id="editAttIn"></div>
+   <div class="field"><label>Jam Pulang</label><input type="time" id="editAttOut"></div>
+   <div class="field"><label>Jumlah Borongan</label><input type="number" min="0" step="any" id="editAttQty"></div>
+   <div class="field"><label>Lembur (jam)</label><input type="number" min="0" step="0.5" id="editAttOvertime"></div>
+   <div class="field"><label>Tarif Lembur per Jam (Rp)</label><input type="number" min="0" id="editAttOvertimeRate"></div>
+   <div class="field" style="grid-column:1/-1"><label>Catatan</label><input id="editAttNote" type="text" placeholder="Catatan (opsional)"></div>
+   <div class="field"><label>Estimasi Potongan Telat</label><input id="editAttDeduction" readonly></div>
+   <div class="field"><label>Estimasi Total Gaji</label><input id="editAttTotal" readonly></div>
+  </div>
+  <div class="actions no-print"><button id="saveOneAttendanceBtn" class="hidden">Simpan Perubahan Pegawai Ini</button></div>
+ </div>
+</section>
 </section>
 </main>
 
@@ -353,6 +395,7 @@ let employees = [], attendanceCache = [], currentUser = null, activeTab = "payro
 let unsubEmployees = null, unsubAttendance = null;
 let rowValues = {};
 let linkedEmployee = null;
+let showLoggedOutScreen = false;
 
 function msg(el, text, isError=false){ $(el).textContent=text; $(el).style.color=isError?"#b83232":"#138a55"; }
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -526,18 +569,80 @@ async function loadHistory(){
    <td>${escapeHtml(a.tanggal||"-")}</td><td>${escapeHtml(a.nama||"-")}</td><td>${escapeHtml(a.status||"-")}</td>
    <td>${escapeHtml(a.jamMasuk||"-")}</td><td>${escapeHtml(a.jamPulang||"-")}</td><td>${Number(a.overtimeHours||0)} jam</td>
    <td>${rupiah(a.lateDeduction||0)}</td><td><b>${rupiah(a.total||0)}</b></td>
-   <td class="no-print"><button class="secondary" data-history-edit="${escapeHtml(a.tanggal)}">Edit</button> <button class="danger" data-history-delete="${escapeHtml(a.id)}">Hapus</button></td>
+   <td class="no-print"><button class="secondary" data-history-edit="${escapeHtml(a.id)}">Edit</button> <button class="danger" data-history-delete="${escapeHtml(a.id)}">Hapus</button></td>
   </tr>`).join("")||'<tr><td colspan="9">Belum ada absensi pada bulan ini.</td></tr>';
-  $("historyRows").querySelectorAll("[data-history-edit]").forEach(b=>b.onclick=async()=>{
-   $("workDate").value=b.dataset.historyEdit;
-   await loadAttendance();
-   switchTab("payrollView");
-   window.scrollTo({top:0,behavior:"smooth"});
-   alert("Absensi tanggal "+b.dataset.historyEdit+" sudah dimuat. Ubah data pegawai di tabel, lalu tekan Simpan Semua Pegawai.");
+  $("historyRows").querySelectorAll("[data-history-edit]").forEach(b=>b.onclick=()=>{
+   openAttendanceEditor(b.dataset.historyEdit);
   });
   $("historyRows").querySelectorAll("[data-history-delete]").forEach(b=>b.onclick=()=>deleteAttendance(b.dataset.historyDelete));
  }catch(e){alert("Gagal memuat riwayat: "+e.message);}
 }
+let editingAttendanceEmployee = null;
+async function openAttendanceEditor(id){
+ try{
+  const snap=await getDoc(doc(db,"attendance",id));
+  if(!snap.exists()){alert("Data absensi tidak ditemukan.");return;}
+  editingAttendance={id,data:snap.data()};
+  const a=editingAttendance.data;
+  editingAttendanceEmployee=employees.find(e=>e.id===a.employeeId)||null;
+  $("editAttendanceSummary").innerHTML=`<b>${escapeHtml(a.nama||editingAttendanceEmployee?.nama||"Pegawai")}</b><br>Tanggal: ${escapeHtml(a.tanggal||"-")}<br>Hanya catatan ini yang akan diperbarui.`;
+  $("editAttStatus").value=a.status||"Hadir";
+  $("editAttIn").value=a.jamMasuk||"07:30";
+  $("editAttOut").value=a.jamPulang||"";
+  $("editAttQty").value=Number(a.pieceworkQty??a.jumlah??0);
+  $("editAttOvertime").value=Number(a.overtimeHours||0);
+  $("editAttOvertimeRate").value=Number(a.overtimeRate||$("overtimeRate").value||10000);
+  $("editAttNote").value=a.catatan||"";
+  $("editAttendanceForm").classList.remove("hidden");
+  $("saveOneAttendanceBtn").classList.remove("hidden");
+  updateEditAttendanceEstimate();
+  switchTab("attendanceEditView");
+ }catch(e){alert("Gagal membuka data absensi: "+e.message);}
+}
+function updateEditAttendanceEstimate(){
+ if(!editingAttendance)return;
+ const a=editingAttendance.data,e=editingAttendanceEmployee||{};
+ const status=$("editAttStatus").value, masuk=$("editAttIn").value;
+ const late=lateMinutesFromTime(masuk);
+ const deduction=late>0?(e.gender==="Perempuan"?6000:7000):0;
+ const daily=(status==="Hadir"||status==="Terlambat")?Number(e.dailyRate??a.dailyAmount??0):0;
+ const qty=Math.max(0,Number($("editAttQty").value)||0);
+ const rate=Math.max(0,Number(e.pieceworkRate??a.pieceworkRate??0));
+ const overtime=Math.max(0,Number($("editAttOvertime").value)||0);
+ const overtimeRate=Math.max(0,Number($("editAttOvertimeRate").value)||0);
+ const total=Math.max(0,daily+qty*rate+overtime*overtimeRate-deduction);
+ $("editAttDeduction").value=rupiah(deduction);
+ $("editAttTotal").value=rupiah(total);
+}
+["editAttStatus","editAttIn","editAttQty","editAttOvertime","editAttOvertimeRate"].forEach(id=>$(id).addEventListener("input",updateEditAttendanceEstimate));
+$("saveOneAttendanceBtn").onclick=async()=>{
+ if(!editingAttendance)return;
+ const btn=$("saveOneAttendanceBtn");btn.disabled=true;btn.textContent="Menyimpan...";
+ try{
+  const a=editingAttendance.data,e=editingAttendanceEmployee||{};
+  const status=$("editAttStatus").value,jamMasuk=$("editAttIn").value;
+  const lateMinutes=lateMinutesFromTime(jamMasuk);
+  const lateDeduction=lateMinutes>0?(e.gender==="Perempuan"?6000:7000):0;
+  const dailyAmount=(status==="Hadir"||status==="Terlambat")?Number(e.dailyRate??a.dailyAmount??0):0;
+  const pieceworkQty=Math.max(0,Number($("editAttQty").value)||0);
+  const pieceworkRate=Number(e.pieceworkRate??a.pieceworkRate??0);
+  const overtimeHours=Math.max(0,Number($("editAttOvertime").value)||0);
+  const overtimeRate=Math.max(0,Number($("editAttOvertimeRate").value)||0);
+  const pieceworkTotal=pieceworkQty*pieceworkRate,overtimeTotal=overtimeHours*overtimeRate;
+  const total=Math.max(0,dailyAmount+pieceworkTotal+overtimeTotal-lateDeduction);
+  await updateDoc(doc(db,"attendance",editingAttendance.id),{
+   status,jamMasuk,jamPulang:$("editAttOut").value,
+   dailyAmount,pieceworkQty,pieceworkRate,pieceworkTotal,
+   overtimeHours,overtimeRate,overtimeTotal,lateMinutes,lateDeduction,total,
+   catatan:$("editAttNote").value,updatedAt:serverTimestamp()
+  });
+  alert("Perubahan absensi "+(a.nama||"pegawai")+" berhasil disimpan. Data pegawai lain tidak berubah.");
+  editingAttendance=null;editingAttendanceEmployee=null;
+  $("editAttendanceForm").classList.add("hidden");$("saveOneAttendanceBtn").classList.add("hidden");
+  switchTab("attendanceHistoryView");
+ }catch(e){alert("Gagal menyimpan perubahan: "+e.message);}
+ finally{btn.disabled=false;btn.textContent="Simpan Perubahan Pegawai Ini";}
+};
 async function deleteAttendance(id){
  if(!confirm("Hapus catatan absensi ini secara permanen?"))return;
  try{
@@ -650,6 +755,7 @@ function switchTab(tab){
  $("payrollView").classList.toggle("hidden",tab!=="payrollView");
  $("employeeView").classList.toggle("hidden",tab!=="employeeView");
  $("attendanceHistoryView").classList.toggle("hidden",tab!=="attendanceHistoryView");
+ $("attendanceEditView").classList.toggle("hidden",tab!=="attendanceEditView");
  $("kasbonView").classList.toggle("hidden",tab!=="kasbonView");
  document.querySelectorAll("[data-tab]").forEach(b=>{b.classList.toggle("active",b.dataset.tab===tab);b.classList.toggle("secondary",b.dataset.tab!==tab);});
  if(tab==="attendanceHistoryView") loadHistory();
@@ -747,31 +853,29 @@ async function loadEmployeePortalData(){
  if(!linkedEmployee)return;
  const range=activePayrollRange();
  $("portalPeriod").textContent=`Periode berjalan: ${range.label} (${range.start} s.d. ${range.end})`;
- try{
-  // Ambil berdasarkan employeeId saja, lalu saring periode di perangkat.
-  // Ini menghindari kebutuhan composite index untuk employeeId + tanggal.
-  const [aSnap,kSnap]=await Promise.all([
-   getDocs(query(collection(db,"attendance"),where("employeeId","==",linkedEmployee.id))),
-   getDocs(query(collection(db,"kasbon"),where("employeeId","==",linkedEmployee.id)))
-  ]);
-  const inRange=x=>String(x.tanggal||"")>=range.start && String(x.tanggal||"")<=range.end;
-  const attend=aSnap.docs.map(d=>d.data()).filter(inRange).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
-  const kasbon=kSnap.docs.map(d=>d.data()).filter(inRange).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
-  const hadir=attend.filter(a=>["Hadir","Terlambat"].includes(a.status)).length;
-  const totalKasbon=kasbon.reduce((sum,k)=>sum+Number(k.nominal||0),0);
-  $("portalDays").textContent=hadir+" hari";
-  $("portalKasbonTotal").textContent=rupiah(totalKasbon);
-  $("portalAttendanceRows").innerHTML=attend.length?attend.map(a=>`<tr><td>${escapeHtml(a.tanggal||"-")}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${escapeHtml(a.jamPulang||"-")}</td><td>${Number(a.overtimeHours||0)} jam</td></tr>`).join(""):'<tr><td colspan="5">Belum ada data absensi pada periode ini.</td></tr>';
-  $("portalKasbonRows").innerHTML=kasbon.length?kasbon.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td><b>${rupiah(k.nominal)}</b></td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>';
-  $("portalLinkHelp").classList.add("hidden");
- }catch(e){
-  $("portalLinkHelp").classList.remove("hidden");
-  $("portalLinkHelp").textContent="Data portal belum bisa dibaca dari Firebase: "+(e.message||e);
-  $("portalAttendanceRows").innerHTML='<tr><td colspan="5">Gagal memuat data. Periksa izin akses Firestore.</td></tr>';
-  $("portalKasbonRows").innerHTML='<tr><td colspan="3">Gagal memuat data. Periksa izin akses Firestore.</td></tr>';
- }
+ const [aSnap,kSnap]=await Promise.all([
+  getDocs(query(collection(db,"attendance"),where("employeeId","==",linkedEmployee.id),where("tanggal",">=",range.start),where("tanggal","<=",range.end))),
+  getDocs(query(collection(db,"kasbon"),where("employeeId","==",linkedEmployee.id),where("tanggal",">=",range.start),where("tanggal","<=",range.end)))
+ ]);
+ const attend=aSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
+ const kasbon=kSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
+ const hadir=attend.filter(a=>["Hadir","Terlambat"].includes(a.status)).length;
+ const totalKasbon=kasbon.reduce((sum,k)=>sum+Number(k.nominal||0),0);
+ const daily=attend.reduce((sum,a)=>sum+Number(a.dailyAmount??(["Hadir","Terlambat"].includes(a.status)?linkedEmployee.dailyRate||0:0)),0);
+ const piece=attend.reduce((sum,a)=>sum+Number(a.pieceworkTotal??(Number(a.pieceworkQty??a.jumlah??0)*Number(a.pieceworkRate??linkedEmployee.pieceworkRate??0))),0);
+ const overtime=attend.reduce((sum,a)=>sum+Number(a.overtimeTotal??(Number(a.overtimeHours||0)*Number(a.overtimeRate||0))),0);
+ const deduction=attend.reduce((sum,a)=>sum+Number(a.lateDeduction||0),0);
+ const net=Math.max(0,daily+piece+overtime-deduction-totalKasbon);
+ $("portalDays").textContent=hadir+" hari";
+ $("portalKasbonTotal").textContent=rupiah(totalKasbon);
+ $("portalDailyTotal").textContent=rupiah(daily);
+ $("portalPieceTotal").textContent=rupiah(piece);
+ $("portalOvertimeTotal").textContent=rupiah(overtime);
+ $("portalDeductionTotal").textContent=rupiah(deduction);
+ $("portalNetEstimate").textContent=rupiah(net);
+ $("portalAttendanceRows").innerHTML=attend.length?attend.map(a=>`<tr><td>${escapeHtml(a.tanggal||"-")}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${escapeHtml(a.jamPulang||"-")}</td><td>${Number(a.overtimeHours||0)} jam</td></tr>`).join(""):'<tr><td colspan="5">Belum ada data absensi pada periode ini.</td></tr>';
+ $("portalKasbonRows").innerHTML=kasbon.length?kasbon.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td><b>${rupiah(k.nominal)}</b></td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>';
 }
-
 async function checkAdmin(user){
  const userSnap=await getDoc(doc(db,"users",user.uid));
  if(!userSnap.exists()||userSnap.data().role!=="admin"){return false;}
@@ -785,16 +889,30 @@ $("loginBtn").onclick=async()=>{
  try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}
  catch(e){msg("loginMsg","Login gagal: "+e.message,true);}
 };
-$("logoutBtn").onclick=()=>signOut(auth);
+$("logoutBtn").onclick=logoutToScreen;
 $("employeePinLoginBtn").onclick=loginEmployeeWithPin;
-$("employeeLogoutBtn").onclick=()=>signOut(auth);
+async function logoutToScreen(){
+ try{
+  showLoggedOutScreen = true;
+  await signOut(auth);
+  $("loginPanel").classList.add("hidden");
+  $("employeeLoginPanel").classList.add("hidden");
+  $("employeePortal").classList.add("hidden");
+  $("appPanel").classList.add("hidden");
+  $("logoutPanel").classList.remove("hidden");
+ }catch(e){alert("Gagal keluar: "+e.message);}
+}
+$("employeeLogoutBtn").onclick=logoutToScreen;
 function showLoginPage(which){
  $("loginPanel").classList.toggle("hidden",which!=="admin");
  $("employeeLoginPanel").classList.toggle("hidden",which!=="employee");
  $("employeePortal").classList.add("hidden");
+ $("logoutPanel").classList.add("hidden");
 }
 $("openEmployeeLogin").onclick=()=>showLoginPage("employee");
 $("openAdminLogin").onclick=()=>showLoginPage("admin");
+$("logoutAdminLoginBtn").onclick=()=>showLoginPage("admin");
+$("logoutEmployeeLoginBtn").onclick=()=>showLoginPage("employee");
 
 onAuthStateChanged(auth,async user=>{
  if(user){
@@ -810,7 +928,15 @@ onAuthStateChanged(auth,async user=>{
   }
  }else{
   linkedEmployee=null;
-  $("appPanel").classList.add("hidden");$("employeePortal").classList.add("hidden");  showLoginPage("admin");
+  $("appPanel").classList.add("hidden");$("employeePortal").classList.add("hidden");
+  if(showLoggedOutScreen){
+   $("loginPanel").classList.add("hidden");$("employeeLoginPanel").classList.add("hidden");
+   $("logoutPanel").classList.remove("hidden");
+   showLoggedOutScreen=false;
+  }else{
+   $("logoutPanel").classList.add("hidden");
+   showLoginPage("admin");
+  }
   if(unsubEmployees){unsubEmployees();unsubEmployees=null;}
  }
 });
