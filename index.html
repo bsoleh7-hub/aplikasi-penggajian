@@ -476,7 +476,7 @@ a{color:#e8c96e}
   #backupCard #backupNowBtn{width:100%}
 }
 
-</style>
+#payrollView .table-wrap{overflow-x:auto}#payrollView table{min-width:max-content;width:100%;border-collapse:separate;border-spacing:0;font-size:12px}#payrollView th,#payrollView td{white-space:nowrap;text-align:center;padding:10px 9px;border-bottom:1px solid var(--line)}#payrollView th{background:#eaf1fa;color:#183d68;position:sticky;top:0;z-index:1}#payrollView .employee-name{position:sticky;left:0;text-align:left;min-width:145px;background:#f3f6fb;z-index:2;font-weight:700}#payrollView th.employee-name{z-index:3;background:#dce8f6}#payrollView .daily-cell{font-variant-numeric:tabular-nums}#payrollView tbody tr:nth-child(even){background:#f2f6fc}#payrollView .period-total{font-weight:700;color:#123b70;background:#eaf3ff}#payrollView .table-wrap{border:1px solid var(--line);border-radius:12px}</style>
 </head>
 <body>
 <header><div class="wrap"><h1>🏢 TUSUK SATE PENDEKAR JAYA</h1><p>Sistem Manajemen Usaha &amp; Penggajian Pegawai</p></div></header>
@@ -627,7 +627,7 @@ a{color:#e8c96e}
 </div>
 <div class="actions no-print"><button id="refreshReport" class="secondary">Tampilkan Rekap</button></div>
 <div class="summary" id="summary"></div>
-<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Nama</th><th>Harian</th><th>Borongan</th><th>Lemburan</th><th>Potongan Telat</th><th>Kasbon</th><th>Total Bersih</th><th class="no-print">Struk</th></tr></thead><tbody id="reportRows"><tr><td colspan="8">Pilih periode lalu tampilkan rekap.</td></tr></tbody></table></div>
+<div class="tablewrap" style="margin-top:12px"><table><thead id="reportHead"><tr><th>Nama Pegawai</th><th>Total Periode</th><th class="no-print">Struk</th></tr></thead><tbody id="reportRows"><tr><td colspan="8">Pilih periode lalu tampilkan rekap.</td></tr></tbody></table></div>
 </div>
 </section>
 
@@ -1024,39 +1024,44 @@ async function getReportData(){
  const month=$("reportMonth").value,period=$("reportPeriod").value;
  if(!month){alert("Pilih bulan.");return;}
  const start=period==="1-15"?`${month}-01`:`${month}-16`;
- const end=period==="1-15"?`${month}-15`:`${month}-31`;
+ const end=period==="1-15"?`${month}-15`:`${month}-${String(new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate()).padStart(2,"0")}`;
  const [attendanceSnap,kasbonSnap]=await Promise.all([
   getDocs(query(collection(db,"attendance"),where("tanggal",">=",start),where("tanggal","<=",end))),
   getDocs(query(collection(db,"kasbon"),where("tanggal",">=",start),where("tanggal","<=",end)))
  ]);
  const docs=attendanceSnap.docs.map(d=>({id:d.id,...d.data()}));
  const kasbonDocs=kasbonSnap.docs.map(d=>({id:d.id,...d.data()}));
+ const dates=[];
+ for(let d=new Date(`${start}T00:00:00`);dateISO(d)<=end;d.setDate(d.getDate()+1)) dates.push(dateISO(d));
  const byEmployee={};
+ const ensure=(id,nama)=>{
+  if(!id)return null;
+  if(!byEmployee[id])byEmployee[id]={employeeId:id,nama:nama||employees.find(e=>e.id===id)?.nama||"Pegawai",daily:0,piece:0,overtime:0,deduction:0,kasbon:0,total:0,days:0,byDate:{}};
+  return byEmployee[id];
+ };
+ employees.filter(e=>e.active!==false).forEach(e=>ensure(e.id,e.nama));
  docs.forEach(a=>{
-  const id=a.employeeId;if(!id)return;
-  if(!byEmployee[id])byEmployee[id]={employeeId:id,nama:a.nama||employees.find(e=>e.id===id)?.nama||"Pegawai",daily:0,piece:0,overtime:0,deduction:0,kasbon:0,total:0,days:0};
-  const x=byEmployee[id];
-  x.daily+=Number(a.dailyAmount??((a.status==="Hadir"||a.status==="Terlambat")?employees.find(e=>e.id===id)?.dailyRate||0:0));
-  x.piece+=Number(a.pieceworkTotal??(Number(a.pieceworkQty??a.jumlah??0)*Number(a.pieceworkRate??employees.find(e=>e.id===id)?.pieceworkRate??0)));
-  x.overtime+=Number(a.overtimeTotal??(Number(a.overtimeHours||0)*Number(a.overtimeRate||0)));
-  x.deduction+=Number(a.lateDeduction??0);
-  x.total+=Number(a.total??(Number(a.dailyAmount||0)+Number(a.pieceworkTotal||0)+Number(a.overtimeTotal||0)-Number(a.lateDeduction||0)));
+  const x=ensure(a.employeeId,a.nama);if(!x)return;
+  const daily=Number(a.dailyAmount??((a.status==="Hadir"||a.status==="Terlambat")?employees.find(e=>e.id===a.employeeId)?.dailyRate||0:0));
+  const piece=Number(a.pieceworkTotal??(Number(a.pieceworkQty??a.jumlah??0)*Number(a.pieceworkRate??employees.find(e=>e.id===a.employeeId)?.pieceworkRate??0)));
+  const overtime=Number(a.overtimeTotal??(Number(a.overtimeHours||0)*Number(a.overtimeRate||0)));
+  const deduction=Number(a.lateDeduction??0);
+  const dayTotal=Number(a.total??(daily+piece+overtime-deduction));
+  x.daily+=daily;x.piece+=piece;x.overtime+=overtime;x.deduction+=deduction;x.total+=dayTotal;
+  x.byDate[a.tanggal]=(x.byDate[a.tanggal]||0)+dayTotal;
   if(["Hadir","Terlambat"].includes(a.status))x.days++;
  });
- kasbonDocs.forEach(k=>{
-  const id=k.employeeId;if(!id)return;
-  if(!byEmployee[id])byEmployee[id]={employeeId:id,nama:k.nama||employees.find(e=>e.id===id)?.nama||"Pegawai",daily:0,piece:0,overtime:0,deduction:0,kasbon:0,total:0,days:0};
-  byEmployee[id].kasbon+=Number(k.nominal||0);
- });
+ kasbonDocs.forEach(k=>{const x=ensure(k.employeeId,k.nama);if(x)x.kasbon+=Number(k.nominal||0);});
  const rows=Object.values(byEmployee).map(x=>({...x,total:x.total-x.kasbon})).sort((a,b)=>a.nama.localeCompare(b.nama));
- const sum=(key)=>rows.reduce((s,x)=>s+Number(x[key]||0),0);
+ const sum=(key)=>rows.reduce((v,x)=>v+Number(x[key]||0),0);
  $("summary").innerHTML=[
   ["Total Pegawai",rows.length],["Upah Harian",rupiah(sum("daily"))],
   ["Borongan",rupiah(sum("piece"))],["Lemburan",rupiah(sum("overtime"))],
   ["Potongan Telat",rupiah(sum("deduction"))],["Total Kasbon",rupiah(sum("kasbon"))],
   ["Gaji Bersih",rupiah(sum("total"))]
  ].map(([k,v])=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`).join("");
- $("reportRows").innerHTML=rows.map(x=>`<tr><td>${escapeHtml(x.nama)}</td><td>${rupiah(x.daily)}</td><td>${rupiah(x.piece)}</td><td>${rupiah(x.overtime)}</td><td>${rupiah(x.deduction)}</td><td><b>${rupiah(x.kasbon)}</b></td><td><b>${rupiah(x.total)}</b></td><td class="no-print"><button data-receipt="${escapeHtml(x.employeeId)}">Cetak Struk</button></td></tr>`).join("")||'<tr><td colspan="8">Belum ada data pada periode ini.</td></tr>';
+ $("reportRows").innerHTML=rows.map(x=>`<tr><td class="employee-name">${escapeHtml(x.nama)}</td>${dates.map(date=>`<td class="daily-cell">${x.byDate[date]?rupiah(x.byDate[date]):"-"}</td>`).join("")}<td class="period-total"><b>${rupiah(x.total)}</b></td><td class="no-print"><button data-receipt="${escapeHtml(x.employeeId)}">Cetak Struk</button></td></tr>`).join("")||`<tr><td colspan="${dates.length+3}">Belum ada data pada periode ini.</td></tr>`;
+ $("reportHead").innerHTML=`<tr><th class="employee-name">Nama Pegawai</th>${dates.map(date=>`<th>${Number(date.slice(-2))}</th>`).join("")}<th>Total Periode</th><th class="no-print">Struk</th></tr>`;
  $("reportRows").querySelectorAll("[data-receipt]").forEach(b=>b.onclick=()=>printReceipt(byEmployee[b.dataset.receipt],month,period,docs,kasbonDocs));
 }
 function printReceipt(x,month,period,docs,kasbonDocs){
@@ -1070,7 +1075,7 @@ function printReceipt(x,month,period,docs,kasbonDocs){
  const html=`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slip Gaji - Pendekar Jaya</title><style>
  *{box-sizing:border-box}body{margin:0;padding:24px;background:#101b36;color:#eaf4ff;font-family:Arial,Helvetica,sans-serif}.paper{max-width:560px;margin:0 auto;background:linear-gradient(145deg,#101d39,#142b4c);border:1px solid #315477;border-radius:22px;padding:24px;box-shadow:0 18px 55px #0006;overflow:hidden}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#1d4f91,#22c5d9);display:grid;place-items:center;font-size:24px;color:white}.brand b{letter-spacing:1.2px;font-size:16px}.sub{font-size:10px;letter-spacing:2px;color:#8bdcf0;margin-top:4px}.verified{margin-left:auto;border:1px solid #278c72;color:#75e2bd;padding:6px 9px;border-radius:20px;font-size:9px;font-weight:bold;letter-spacing:1px}.eyebrow{font-size:10px;letter-spacing:2px;color:#8bdcf0;margin:25px 0 6px}.title{font-size:27px;font-weight:800;margin:0}.period{font-size:11px;color:#a9c4dd;margin-top:7px}.profile{margin-top:20px;padding:17px;background:#ffffff0b;border:1px solid #426180;border-radius:16px}.profile small,.metric small{display:block;color:#91aecb;font-size:9px;letter-spacing:1.4px;margin-bottom:7px}.name{font-size:20px;font-weight:800;margin-bottom:10px}.meta{display:flex;justify-content:space-between;gap:12px;font-size:11px;padding-top:7px;color:#d7e7f6}.meta span:first-child{color:#91aecb}.section{font-size:10px;letter-spacing:1.7px;color:#8bdcf0;font-weight:bold;margin:22px 0 10px}.row{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;font-size:12px;border-bottom:1px solid #ffffff12}.row span{color:#c2d5e7}.row b{color:#fff}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.metric{padding:13px;border-radius:13px;background:#173a55;border:1px solid #285b78}.metric b{font-size:15px}.metric.deduct{background:#462b43;border-color:#75445f}.metric.deduct small{color:#f6a9c2}.gross{display:flex;justify-content:space-between;padding:13px 2px;margin-top:8px;border-top:1px solid #426180;font-size:12px}.netbox{margin-top:18px;padding:19px;border-radius:17px;background:linear-gradient(120deg,#123d60,#14516b);border:1px solid #2e8ba5}.netbox small{display:block;color:#8bdcf0;font-size:10px;letter-spacing:2px}.netbox strong{display:block;font-size:30px;margin:7px 0 3px;letter-spacing:-.5px}.netbox span{font-size:10px;color:#b9d8e8}.details{margin-top:22px}.details h3{font-size:11px;letter-spacing:1.4px;color:#8bdcf0}.details table{width:100%;border-collapse:collapse;font-size:10px}.details td{padding:8px 5px;border-bottom:1px solid #ffffff16;color:#d8e8f5}.details td:last-child{text-align:right}.foot{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:13px;border-top:1px solid #426180;color:#8eabc5;font-size:9px;letter-spacing:1px}.qr{font-size:26px;color:#8bdcf0}.actions{max-width:560px;margin:14px auto;display:flex;gap:8px}.actions button{border:0;border-radius:10px;padding:12px 16px;background:#22b8d0;color:#062137;font-weight:bold;cursor:pointer}.actions button.secondary{background:#294563;color:#fff}@media(max-width:480px){body{padding:10px}.paper{padding:18px;border-radius:17px}.title{font-size:24px}.netbox strong{font-size:26px}}
  @media print{body{padding:0;background:#fff;color:#172033}.paper{max-width:none;border:0;border-radius:0;box-shadow:none;background:#fff;color:#172033;padding:12mm}.brand b,.title,.name,.row b,.metric b,.netbox strong{color:#123b70}.sub,.eyebrow,.section,.details h3,.netbox small{color:#24618c}.verified{color:#167653;border-color:#9acdbb}.profile,.metric,.metric.deduct,.netbox{background:#f2f6fb;border:1px solid #d5e0ec}.profile small,.metric small,.metric.deduct small,.meta span:first-child,.row span,.meta,.netbox span,.details td,.foot{color:#52677d}.row,.details td,.foot{border-color:#dce5ef}.actions{display:none}}
- </style></head><body><div class="paper"><div class="brand"><div class="logo">✦</div><div><b>TUSUK SATE<br>PENDEKAR JAYA</b><div class="sub">SMART PAYROLL SYSTEM</div></div><div class="verified">✓ VERIFIED</div></div><div class="eyebrow">PAYROLL STATEMENT</div><h1 class="title">SLIP GAJI</h1><div class="period">${periodLabel(month,period)}</div><div class="profile"><small>EMPLOYEE PROFILE</small><div class="name">${escapeHtml(x.nama)}</div><div class="meta"><span>JUMLAH KEHADIRAN</span><b>${days} hari</b></div><div class="meta"><span>TOTAL JAM LEMBUR</span><b>${totalOvertimeHours} jam</b></div><div class="meta"><span>NOMOR SLIP</span><b>${slipNo}</b></div></div><div class="section">01 / INCOME ANALYTICS</div><div class="metrics"><div class="metric"><small>UPAH HARIAN</small><b>${rupiah(x.daily)}</b></div><div class="metric"><small>BORONGAN</small><b>${rupiah(x.piece)}</b></div><div class="metric"><small>LEMBURAN</small><b>${rupiah(x.overtime)}</b></div><div class="metric deduct"><small>POTONGAN TELAT</small><b>${rupiah(x.deduction)}</b></div></div><div class="gross"><span>Total pendapatan kotor</span><b>${rupiah(gross)}</b></div><div class="section">02 / DEDUCTION ANALYTICS</div><div class="row"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="row"><span>Potongan kasbon</span><b>-${rupiah(totalKasbon)}</b></div><div class="netbox"><small>NET PAY / GAJI BERSIH</small><strong>${rupiah(net)}</strong><span>JUMLAH BERSIH YANG DITERIMA PEGAWAI</span></div><div class="details"><h3>RINCIAN KASBON PERIODE INI</h3><table><tbody>${kasbonDetails.length?kasbonDetails.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td>${rupiah(k.nominal)}</td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KEHADIRAN</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${Number(a.overtimeHours||0)} jam lembur</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table></div><div class="foot"><span>PENDEKAR JAYA · PAYROLL SYSTEM</span><span class="qr">▦</span></div></div><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button><button class="secondary" onclick="window.close()">Tutup</button></div></body></html>`;
+ </style></head><body><div class="paper"><div class="brand"><div class="logo">✦</div><div><b>TUSUK SATE<br>PENDEKAR JAYA</b><div class="sub">SMART PAYROLL SYSTEM</div></div><div class="verified">✓ VERIFIED</div></div><div class="eyebrow">PAYROLL STATEMENT</div><h1 class="title">SLIP GAJI</h1><div class="period">${periodLabel(month,period)}</div><div class="profile"><small>EMPLOYEE PROFILE</small><div class="name">${escapeHtml(x.nama)}</div><div class="meta"><span>JUMLAH KEHADIRAN</span><b>${days} hari</b></div><div class="meta"><span>TOTAL JAM LEMBUR</span><b>${totalOvertimeHours} jam</b></div><div class="meta"><span>NOMOR SLIP</span><b>${slipNo}</b></div></div><div class="section">01 / INCOME ANALYTICS</div><div class="metrics"><div class="metric"><small>UPAH HARIAN</small><b>${rupiah(x.daily)}</b></div><div class="metric"><small>BORONGAN</small><b>${rupiah(x.piece)}</b></div><div class="metric"><small>LEMBURAN</small><b>${rupiah(x.overtime)}</b></div><div class="metric deduct"><small>POTONGAN TELAT</small><b>${rupiah(x.deduction)}</b></div></div><div class="gross"><span>Total pendapatan kotor</span><b>${rupiah(gross)}</b></div><div class="section">02 / DEDUCTION ANALYTICS</div><div class="row"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="row"><span>Potongan kasbon</span><b>-${rupiah(totalKasbon)}</b></div><div class="netbox"><small>NET PAY / GAJI BERSIH</small><strong>${rupiah(net)}</strong><span>JUMLAH BERSIH YANG DITERIMA PEGAWAI</span></div><div class="details"><h3>RINCIAN PENGHASILAN HARIAN</h3><table><tbody>${details.map(a=>{const amount=Number(a.total??(Number(a.dailyAmount||0)+Number(a.pieceworkTotal||0)+Number(a.overtimeTotal||0)-Number(a.lateDeduction||0)));return `<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${rupiah(amount)}</td></tr>`;}).join("")||'<tr><td colspan="3">Belum ada catatan penghasilan.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KASBON PERIODE INI</h3><table><tbody>${kasbonDetails.length?kasbonDetails.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td>${rupiah(k.nominal)}</td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KEHADIRAN</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${Number(a.overtimeHours||0)} jam lembur</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table></div><div class="foot"><span>PENDEKAR JAYA · PAYROLL SYSTEM</span><span class="qr">▦</span></div></div><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button><button class="secondary" onclick="window.close()">Tutup</button></div></body></html>`;
  const w=window.open("","_blank");if(!w){alert("Izinkan pop-up browser untuk mencetak struk.");return;}w.document.write(html);w.document.close();
 }
 function populateKasbonEmployees(){
