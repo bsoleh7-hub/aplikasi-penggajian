@@ -1075,7 +1075,161 @@ function printReceipt(x,month,period,docs,kasbonDocs){
  const html=`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slip Gaji - Pendekar Jaya</title><style>
  *{box-sizing:border-box}body{margin:0;padding:24px;background:#101b36;color:#eaf4ff;font-family:Arial,Helvetica,sans-serif}.paper{max-width:560px;margin:0 auto;background:linear-gradient(145deg,#101d39,#142b4c);border:1px solid #315477;border-radius:22px;padding:24px;box-shadow:0 18px 55px #0006;overflow:hidden}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#1d4f91,#22c5d9);display:grid;place-items:center;font-size:24px;color:white}.brand b{letter-spacing:1.2px;font-size:16px}.sub{font-size:10px;letter-spacing:2px;color:#8bdcf0;margin-top:4px}.verified{margin-left:auto;border:1px solid #278c72;color:#75e2bd;padding:6px 9px;border-radius:20px;font-size:9px;font-weight:bold;letter-spacing:1px}.eyebrow{font-size:10px;letter-spacing:2px;color:#8bdcf0;margin:25px 0 6px}.title{font-size:27px;font-weight:800;margin:0}.period{font-size:11px;color:#a9c4dd;margin-top:7px}.profile{margin-top:20px;padding:17px;background:#ffffff0b;border:1px solid #426180;border-radius:16px}.profile small,.metric small{display:block;color:#91aecb;font-size:9px;letter-spacing:1.4px;margin-bottom:7px}.name{font-size:20px;font-weight:800;margin-bottom:10px}.meta{display:flex;justify-content:space-between;gap:12px;font-size:11px;padding-top:7px;color:#d7e7f6}.meta span:first-child{color:#91aecb}.section{font-size:10px;letter-spacing:1.7px;color:#8bdcf0;font-weight:bold;margin:22px 0 10px}.row{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;font-size:12px;border-bottom:1px solid #ffffff12}.row span{color:#c2d5e7}.row b{color:#fff}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.metric{padding:13px;border-radius:13px;background:#173a55;border:1px solid #285b78}.metric b{font-size:15px}.metric.deduct{background:#462b43;border-color:#75445f}.metric.deduct small{color:#f6a9c2}.gross{display:flex;justify-content:space-between;padding:13px 2px;margin-top:8px;border-top:1px solid #426180;font-size:12px}.netbox{margin-top:18px;padding:19px;border-radius:17px;background:linear-gradient(120deg,#123d60,#14516b);border:1px solid #2e8ba5}.netbox small{display:block;color:#8bdcf0;font-size:10px;letter-spacing:2px}.netbox strong{display:block;font-size:30px;margin:7px 0 3px;letter-spacing:-.5px}.netbox span{font-size:10px;color:#b9d8e8}.details{margin-top:22px}.details h3{font-size:11px;letter-spacing:1.4px;color:#8bdcf0}.details table{width:100%;border-collapse:collapse;font-size:10px}.details td{padding:8px 5px;border-bottom:1px solid #ffffff16;color:#d8e8f5}.details td:last-child{text-align:right}.foot{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:13px;border-top:1px solid #426180;color:#8eabc5;font-size:9px;letter-spacing:1px}.qr{font-size:26px;color:#8bdcf0}.actions{max-width:560px;margin:14px auto;display:flex;gap:8px}.actions button{border:0;border-radius:10px;padding:12px 16px;background:#22b8d0;color:#062137;font-weight:bold;cursor:pointer}.actions button.secondary{background:#294563;color:#fff}@media(max-width:480px){body{padding:10px}.paper{padding:18px;border-radius:17px}.title{font-size:24px}.netbox strong{font-size:26px}}
  @media print{body{padding:0;background:#fff;color:#172033}.paper{max-width:none;border:0;border-radius:0;box-shadow:none;background:#fff;color:#172033;padding:12mm}.brand b,.title,.name,.row b,.metric b,.netbox strong{color:#123b70}.sub,.eyebrow,.section,.details h3,.netbox small{color:#24618c}.verified{color:#167653;border-color:#9acdbb}.profile,.metric,.metric.deduct,.netbox{background:#f2f6fb;border:1px solid #d5e0ec}.profile small,.metric small,.metric.deduct small,.meta span:first-child,.row span,.meta,.netbox span,.details td,.foot{color:#52677d}.row,.details td,.foot{border-color:#dce5ef}.actions{display:none}}
- </style></head><body><div class="paper"><div class="brand"><div class="logo">✦</div><div><b>TUSUK SATE<br>PENDEKAR JAYA</b><div class="sub">SMART PAYROLL SYSTEM</div></div><div class="verified">✓ VERIFIED</div></div><div class="eyebrow">PAYROLL STATEMENT</div><h1 class="title">SLIP GAJI</h1><div class="period">${periodLabel(month,period)}</div><div class="profile"><small>EMPLOYEE PROFILE</small><div class="name">${escapeHtml(x.nama)}</div><div class="meta"><span>JUMLAH KEHADIRAN</span><b>${days} hari</b></div><div class="meta"><span>TOTAL JAM LEMBUR</span><b>${totalOvertimeHours} jam</b></div><div class="meta"><span>NOMOR SLIP</span><b>${slipNo}</b></div></div><div class="section">01 / INCOME ANALYTICS</div><div class="metrics"><div class="metric"><small>UPAH HARIAN</small><b>${rupiah(x.daily)}</b></div><div class="metric"><small>BORONGAN</small><b>${rupiah(x.piece)}</b></div><div class="metric"><small>LEMBURAN</small><b>${rupiah(x.overtime)}</b></div><div class="metric deduct"><small>POTONGAN TELAT</small><b>${rupiah(x.deduction)}</b></div></div><div class="gross"><span>Total pendapatan kotor</span><b>${rupiah(gross)}</b></div><div class="section">02 / DEDUCTION ANALYTICS</div><div class="row"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="row"><span>Potongan kasbon</span><b>-${rupiah(totalKasbon)}</b></div><div class="netbox"><small>NET PAY / GAJI BERSIH</small><strong>${rupiah(net)}</strong><span>JUMLAH BERSIH YANG DITERIMA PEGAWAI</span></div><div class="details"><h3>RINCIAN PENGHASILAN HARIAN</h3><table><tbody>${details.map(a=>{const amount=Number(a.total??(Number(a.dailyAmount||0)+Number(a.pieceworkTotal||0)+Number(a.overtimeTotal||0)-Number(a.lateDeduction||0)));return `<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${rupiah(amount)}</td></tr>`;}).join("")||'<tr><td colspan="3">Belum ada catatan penghasilan.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KASBON PERIODE INI</h3><table><tbody>${kasbonDetails.length?kasbonDetails.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td>${rupiah(k.nominal)}</td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KEHADIRAN</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${Number(a.overtimeHours||0)} jam lembur</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table></div><div class="foot"><span>PENDEKAR JAYA · PAYROLL SYSTEM</span><span class="qr">▦</span></div></div><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button><button class="secondary" onclick="window.close()">Tutup</button></div></body></html>`;
+ 
+
+/* ===== REFINEMENT CSS: khusus halaman Penggajian & Struk ===== */
+#payrollView{
+  width:100%;
+  max-width:1320px;
+  min-width:0;
+}
+#payrollView > .card{
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+}
+#payrollView .tablewrap{
+  display:block;
+  width:100%;
+  max-width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  border:1px solid #484451;
+  border-radius:12px;
+  background:#191b24;
+}
+#payrollView table{
+  width:max-content;
+  min-width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  table-layout:auto;
+  font-size:12px;
+}
+#payrollView thead th{
+  position:sticky;
+  top:0;
+  z-index:3;
+  padding:11px 9px;
+  text-align:center;
+  white-space:nowrap;
+  background:linear-gradient(180deg,#403a43 0%,#292630 100%) !important;
+  color:#f2d783 !important;
+  border-bottom:1px solid #76643a;
+  font-weight:700;
+}
+#payrollView tbody td{
+  padding:12px 9px;
+  text-align:center;
+  white-space:nowrap;
+  color:#eee9df !important;
+  border-bottom:1px solid #3b3b46;
+  background:#20222c;
+  font-size:12px;
+}
+#payrollView tbody tr:nth-child(even) td{
+  background:#292a35;
+}
+#payrollView tbody tr:hover td{
+  background:#34313a;
+}
+#payrollView .employee-name{
+  position:sticky;
+  left:0;
+  z-index:2;
+  min-width:128px;
+  max-width:160px;
+  text-align:left !important;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-weight:700;
+  color:#f3d77f !important;
+  background:#34303a !important;
+  border-right:1px solid #6b5938;
+  box-shadow:5px 0 8px rgba(0,0,0,.16);
+}
+#payrollView thead .employee-name{
+  z-index:5;
+  background:#443a2c !important;
+}
+#payrollView .daily-cell{
+  min-width:68px;
+  padding-left:7px;
+  padding-right:7px;
+  font-variant-numeric:tabular-nums;
+}
+#payrollView .period-total{
+  position:sticky;
+  right:0;
+  z-index:2;
+  min-width:108px;
+  color:#f5d982 !important;
+  font-weight:800;
+  background:#34303a !important;
+  border-left:1px solid #6b5938;
+  box-shadow:-5px 0 8px rgba(0,0,0,.15);
+}
+#payrollView thead th:last-child:not(.employee-name){
+  background:#443a2c !important;
+}
+#payrollView td.no-print{
+  min-width:112px;
+  background:#20222c;
+}
+#payrollView td.no-print button{
+  padding:9px 11px;
+  white-space:nowrap;
+  font-size:11px;
+}
+#payrollView .summary{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
+  gap:9px;
+}
+#payrollView .summary .stat{
+  min-width:0;
+  padding:12px;
+  border-radius:11px;
+}
+#payrollView .summary .stat span{
+  font-size:11px;
+  line-height:1.35;
+}
+#payrollView .summary .stat b{
+  display:block;
+  margin-top:5px;
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+@media(max-width:650px){
+  #payrollView{padding-left:0;padding-right:0}
+  #payrollView > .card{padding:12px 10px}
+  #payrollView h2{font-size:17px;line-height:1.35}
+  #payrollView .grid{grid-template-columns:1fr;gap:9px}
+  #payrollView .actions{margin-top:10px}
+  #payrollView .summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #payrollView .summary .stat{padding:10px 9px;min-height:72px}
+  #payrollView .summary .stat span{font-size:10px}
+  #payrollView .summary .stat b{font-size:13px}
+  #payrollView .tablewrap{margin-left:0;margin-right:0;border-radius:9px}
+  #payrollView table{font-size:11px}
+  #payrollView thead th{padding:10px 7px;font-size:10px}
+  #payrollView tbody td{padding:11px 7px;font-size:10px}
+  #payrollView .employee-name{min-width:112px;max-width:125px}
+  #payrollView .daily-cell{min-width:60px}
+  #payrollView .period-total{min-width:96px}
+  #payrollView td.no-print{min-width:100px}
+  #payrollView td.no-print button{padding:8px 9px;font-size:10px}
+}
+@media print{
+  #payrollView .tablewrap{overflow:visible;border:0;box-shadow:none}
+  #payrollView .employee-name,#payrollView .period-total{
+    position:static;box-shadow:none;
+  }
+}
+</style></head><body><div class="paper"><div class="brand"><div class="logo">✦</div><div><b>TUSUK SATE<br>PENDEKAR JAYA</b><div class="sub">SMART PAYROLL SYSTEM</div></div><div class="verified">✓ VERIFIED</div></div><div class="eyebrow">PAYROLL STATEMENT</div><h1 class="title">SLIP GAJI</h1><div class="period">${periodLabel(month,period)}</div><div class="profile"><small>EMPLOYEE PROFILE</small><div class="name">${escapeHtml(x.nama)}</div><div class="meta"><span>JUMLAH KEHADIRAN</span><b>${days} hari</b></div><div class="meta"><span>TOTAL JAM LEMBUR</span><b>${totalOvertimeHours} jam</b></div><div class="meta"><span>NOMOR SLIP</span><b>${slipNo}</b></div></div><div class="section">01 / INCOME ANALYTICS</div><div class="metrics"><div class="metric"><small>UPAH HARIAN</small><b>${rupiah(x.daily)}</b></div><div class="metric"><small>BORONGAN</small><b>${rupiah(x.piece)}</b></div><div class="metric"><small>LEMBURAN</small><b>${rupiah(x.overtime)}</b></div><div class="metric deduct"><small>POTONGAN TELAT</small><b>${rupiah(x.deduction)}</b></div></div><div class="gross"><span>Total pendapatan kotor</span><b>${rupiah(gross)}</b></div><div class="section">02 / DEDUCTION ANALYTICS</div><div class="row"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="row"><span>Potongan kasbon</span><b>-${rupiah(totalKasbon)}</b></div><div class="netbox"><small>NET PAY / GAJI BERSIH</small><strong>${rupiah(net)}</strong><span>JUMLAH BERSIH YANG DITERIMA PEGAWAI</span></div><div class="details"><h3>RINCIAN PENGHASILAN HARIAN</h3><table><tbody>${details.map(a=>{const amount=Number(a.total??(Number(a.dailyAmount||0)+Number(a.pieceworkTotal||0)+Number(a.overtimeTotal||0)-Number(a.lateDeduction||0)));return `<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${rupiah(amount)}</td></tr>`;}).join("")||'<tr><td colspan="3">Belum ada catatan penghasilan.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KASBON PERIODE INI</h3><table><tbody>${kasbonDetails.length?kasbonDetails.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td>${rupiah(k.nominal)}</td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KEHADIRAN</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${Number(a.overtimeHours||0)} jam lembur</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table></div><div class="foot"><span>PENDEKAR JAYA · PAYROLL SYSTEM</span><span class="qr">▦</span></div></div><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button><button class="secondary" onclick="window.close()">Tutup</button></div></body></html>`;
  const w=window.open("","_blank");if(!w){alert("Izinkan pop-up browser untuk mencetak struk.");return;}w.document.write(html);w.document.close();
 }
 function populateKasbonEmployees(){
