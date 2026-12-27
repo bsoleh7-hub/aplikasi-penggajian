@@ -476,7 +476,78 @@ a{color:#e8c96e}
   #backupCard #backupNowBtn{width:100%}
 }
 
-#payrollView .table-wrap{overflow-x:auto}#payrollView table{min-width:max-content;width:100%;border-collapse:separate;border-spacing:0;font-size:12px}#payrollView th,#payrollView td{white-space:nowrap;text-align:center;padding:10px 9px;border-bottom:1px solid var(--line)}#payrollView th{background:#eaf1fa;color:#183d68;position:sticky;top:0;z-index:1}#payrollView .employee-name{position:sticky;left:0;text-align:left;min-width:145px;background:#f3f6fb;z-index:2;font-weight:700}#payrollView th.employee-name{z-index:3;background:#dce8f6}#payrollView .daily-cell{font-variant-numeric:tabular-nums}#payrollView tbody tr:nth-child(even){background:#f2f6fc}#payrollView .period-total{font-weight:700;color:#123b70;background:#eaf3ff}#payrollView .table-wrap{border:1px solid var(--line);border-radius:12px}</style>
+#payrollView .table-wrap{overflow-x:auto}#payrollView table{min-width:max-content;width:100%;border-collapse:separate;border-spacing:0;font-size:12px}#payrollView th,#payrollView td{white-space:nowrap;text-align:center;padding:10px 9px;border-bottom:1px solid var(--line)}#payrollView th{background:#eaf1fa;color:#183d68;position:sticky;top:0;z-index:1}#payrollView .employee-name{position:sticky;left:0;text-align:left;min-width:145px;background:#f3f6fb;z-index:2;font-weight:700}#payrollView th.employee-name{z-index:3;background:#dce8f6}#payrollView .daily-cell{font-variant-numeric:tabular-nums}#payrollView tbody tr:nth-child(even){background:#f2f6fc}#payrollView .period-total{font-weight:700;color:#123b70;background:#eaf3ff}#payrollView .table-wrap{border:1px solid var(--line);border-radius:12px}
+
+/* ===== DARK GOLD PREMIUM: khusus tabel Penggajian & Struk ===== */
+#payrollView .tablewrap{
+  background:#17171b !important;
+  border:1px solid #66552f !important;
+  border-radius:12px !important;
+  box-shadow:0 6px 20px rgba(0,0,0,.24) !important;
+}
+#payrollView table{
+  background:#1b1b20 !important;
+  color:#eee8d8 !important;
+  border-collapse:separate !important;
+  border-spacing:0 !important;
+}
+#payrollView thead th{
+  background:linear-gradient(180deg,#514326 0%,#302819 100%) !important;
+  color:#f2d783 !important;
+  border-bottom:1px solid #806a37 !important;
+  border-right:1px solid rgba(196,164,85,.16) !important;
+}
+#payrollView tbody tr:nth-child(odd) td{
+  background:#202127 !important;
+}
+#payrollView tbody tr:nth-child(even) td{
+  background:#292a30 !important;
+}
+#payrollView tbody tr:hover td{
+  background:#34302a !important;
+}
+#payrollView tbody td{
+  color:#e9e4d8 !important;
+  border-bottom:1px solid #3b382f !important;
+  border-right:1px solid rgba(196,164,85,.10) !important;
+}
+#payrollView .employee-name{
+  color:#f0d47e !important;
+  background:#302b22 !important;
+  border-right:1px solid #806a37 !important;
+  box-shadow:5px 0 9px rgba(0,0,0,.22) !important;
+}
+#payrollView thead .employee-name{
+  color:#ffe7a0 !important;
+  background:linear-gradient(180deg,#66532b 0%,#40331d 100%) !important;
+}
+#payrollView .daily-cell{color:#e8e2d5 !important}
+#payrollView .period-total{
+  color:#241d0d !important;
+  background:linear-gradient(180deg,#e5c66b 0%,#c5a044 100%) !important;
+  border-left:1px solid #9a7b35 !important;
+  box-shadow:-5px 0 9px rgba(0,0,0,.18) !important;
+}
+#payrollView thead th:last-child:not(.employee-name){
+  color:#f5dc91 !important;
+  background:linear-gradient(180deg,#66532b 0%,#40331d 100%) !important;
+}
+#payrollView td.no-print{background:inherit !important}
+#payrollView td.no-print button{
+  color:#241b08 !important;
+  background:linear-gradient(135deg,#f1d77e 0%,#c49b36 100%) !important;
+  border:1px solid #a9852e !important;
+  box-shadow:0 2px 7px rgba(0,0,0,.22) !important;
+}
+@media print{
+  #payrollView .tablewrap{background:#fff !important;border:0 !important}
+  #payrollView thead th{background:#eee !important;color:#222 !important}
+  #payrollView tbody tr:nth-child(odd) td,
+  #payrollView tbody tr:nth-child(even) td{background:#fff !important;color:#111 !important}
+  #payrollView .employee-name,#payrollView .period-total{background:#eee !important;color:#111 !important}
+}
+
+</style>
 </head>
 <body>
 <header><div class="wrap"><h1>🏢 TUSUK SATE PENDEKAR JAYA</h1><p>Sistem Manajemen Usaha &amp; Penggajian Pegawai</p></div></header>
