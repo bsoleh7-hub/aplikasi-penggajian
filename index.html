@@ -547,6 +547,29 @@ a{color:#e8c96e}
   #payrollView .employee-name,#payrollView .period-total{background:#eee !important;color:#111 !important}
 }
 
+
+/* ===== DASHBOARD CLOCK: centered dark-gold treatment ===== */
+#dashboardClockCard{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;position:relative;overflow:hidden;
+  min-height:190px;margin:0 auto 14px;padding:22px 16px 20px;
+  border:1px solid #67542e;border-radius:20px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(230,194,99,.19),transparent 58%),
+             linear-gradient(145deg,#292a34 0%,#191b24 100%);
+  box-shadow:0 13px 29px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.04);
+}
+#dashboardClockCard:before,#dashboardClockCard:after{
+  content:"✦";position:absolute;color:#d9b85f;opacity:.18;font-size:30px;top:50%;transform:translateY(-50%);
+}
+#dashboardClockCard:before{left:18px}#dashboardClockCard:after{right:18px}
+#dashboardClockCard .clock-kicker{display:flex;align-items:center;gap:8px;color:#d9c58e;font-size:11px;font-weight:800;letter-spacing:2px;margin-bottom:9px}
+#dashboardClockCard .clock-live-dot{width:7px;height:7px;border-radius:50%;background:#e9c96e;box-shadow:0 0 10px #e9c96e;animation:clockPulse 1.8s infinite}
+#dashboardClockCard .dashboard-date{color:#e4d4a8;font-size:clamp(14px,3.5vw,17px);font-weight:700;letter-spacing:.2px;margin-bottom:5px}
+#dashboardClockCard .dashboard-clock{font-variant-numeric:tabular-nums;color:#f5d982;font-size:clamp(42px,10vw,58px);font-weight:900;letter-spacing:2px;line-height:1.18;text-shadow:0 0 20px rgba(224,188,91,.18)}
+#dashboardClockCard .clock-caption{color:#8e8c92;font-size:9px;font-weight:700;letter-spacing:2.5px;margin-top:8px}
+@keyframes clockPulse{50%{opacity:.45;box-shadow:0 0 3px #e9c96e}}
+@media(max-width:520px){#dashboardClockCard{min-height:176px;padding:19px 12px}#dashboardClockCard:before{left:10px}#dashboardClockCard:after{right:10px}#dashboardClockCard .dashboard-clock{font-size:clamp(40px,12vw,54px);letter-spacing:1px}}
+
 </style>
 </head>
 <body>
@@ -632,10 +655,6 @@ a{color:#e8c96e}
 <button id="logoutBtn" class="secondary">Keluar</button>
 </div>
 <section id="dashboardView">
-<div class="dashboard-clock" aria-live="off">
- <div id="dashboardDate" class="dashboard-date">Memuat tanggal...</div>
- <div id="dashboardTime" class="dashboard-time">00:00:00</div>
-</div>
 <div class="card">
 <h2>Dashboard</h2>
 <div class="summary" id="dashboardSummary">
@@ -644,6 +663,12 @@ a{color:#e8c96e}
 <div class="stat"><span>Total Lemburan Periode</span><b id="dashOvertime">Rp0</b></div>
 <div class="stat"><span>Total Potongan Periode</span><b id="dashDeduction">Rp0</b></div>
 </div>
+</div>
+<div class="card no-print" id="dashboardClockCard" aria-live="off">
+ <div class="clock-kicker"><span class="clock-live-dot"></span> WAKTU SEKARANG</div>
+ <div id="dashboardDate" class="dashboard-date">Jumat, 1 Januari 2027</div>
+ <div id="dashboardClock" class="dashboard-clock">00:00:00</div>
+ <div class="clock-caption">TUSUK SATE PENDEKAR JAYA</div>
 </div>
 <div class="card no-print" id="backupCard">
 <h2>💾 Backup Data Harian</h2>
@@ -1304,18 +1329,18 @@ function printReceipt(x,month,period,docs,kasbonDocs){
     position:static;box-shadow:none;
   }
 }
-
-/* Jam dan tanggal terkini pada bagian paling atas dashboard */
-#dashboardView .dashboard-clock{
-  margin:0 0 16px;padding:18px 20px;text-align:center;
-  border:1px solid #665633;border-radius:17px;
-  background:radial-gradient(circle at 100% 0%,rgba(214,179,83,.13),transparent 38%),linear-gradient(145deg,#242430 0%,#191b25 100%);
-  box-shadow:0 10px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.035);
-}
-#dashboardView .dashboard-date{color:#d9cba7;font-size:clamp(16px,2.5vw,19px);font-weight:700;letter-spacing:.2px;line-height:1.45}
-#dashboardView .dashboard-time{margin-top:5px;color:#f1d889;font-size:clamp(29px,5vw,37px);font-weight:800;letter-spacing:1.2px;line-height:1.2;font-variant-numeric:tabular-nums}
-@media(max-width:600px){#dashboardView .dashboard-clock{padding:16px 12px;margin-bottom:13px;border-radius:15px}}
-</style></head><body><div class="paper"><div class="brand"><div class="logo">✦</div><div><b>TUSUK SATE<br>PENDEKAR JAYA</b><div class="sub">SMART PAYROLL SYSTEM</div></div><div class="verified">✓ VERIFIED</div></div><div class="eyebrow">PAYROLL STATEMENT</div><h1 class="title">SLIP GAJI</h1><div class="period">${periodLabel(month,period)}</div><div class="profile"><small>EMPLOYEE PROFILE</small><div class="name">${escapeHtml(x.nama)}</div><div class="meta"><span>JUMLAH KEHADIRAN</span><b>${days} hari</b></div><div class="meta"><span>TOTAL JAM LEMBUR</span><b>${totalOvertimeHours} jam</b></div><div class="meta"><span>NOMOR SLIP</span><b>${slipNo}</b></div></div><div class="section">01 / INCOME ANALYTICS</div><div class="metrics"><div class="metric"><small>UPAH HARIAN</small><b>${rupiah(x.daily)}</b></div><div class="metric"><small>BORONGAN</small><b>${rupiah(x.piece)}</b></div><div class="metric"><small>LEMBURAN</small><b>${rupiah(x.overtime)}</b></div><div class="metric deduct"><small>POTONGAN TELAT</small><b>${rupiah(x.deduction)}</b></div></div><div class="gross"><span>Total pendapatan kotor</span><b>${rupiah(gross)}</b></div><div class="section">02 / DEDUCTION ANALYTICS</div><div class="row"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="row"><span>Potongan kasbon</span><b>-${rupiah(totalKasbon)}</b></div><div class="netbox"><small>NET PAY / GAJI BERSIH</small><strong>${rupiah(net)}</strong><span>JUMLAH BERSIH YANG DITERIMA PEGAWAI</span></div><div class="details"><h3>RINCIAN PENGHASILAN HARIAN</h3><table><tbody>${details.map(a=>{const amount=Number(a.total??(Number(a.dailyAmount||0)+Number(a.pieceworkTotal||0)+Number(a.overtimeTotal||0)-Number(a.lateDeduction||0)));return `<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${rupiah(amount)}</td></tr>`;}).join("")||'<tr><td colspan="3">Belum ada catatan penghasilan.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KASBON PERIODE INI</h3><table><tbody>${kasbonDetails.length?kasbonDetails.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td>${rupiah(k.nominal)}</td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KEHADIRAN</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${Number(a.overtimeHours||0)} jam lembur</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table></div><div class="foot"><span>PENDEKAR JAYA · PAYROLL SYSTEM</span><span class="qr">▦</span></div></div><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button><button class="secondary" onclick="window.close()">Tutup</button></div></body></html>`;
+</style></head><body><div class="paper"><div class="brand"><div class="logo">✦</div><div><b>TUSUK SATE<br>PENDEKAR JAYA</b><div class="sub">SMART PAYROLL SYSTEM</div></div><div class="verified">✓ VERIFIED</div></div><div class="eyebrow">PAYROLL STATEMENT</div><h1 class="title">SLIP GAJI</h1><div class="period">${periodLabel(month,period)}</div><div class="profile"><small>EMPLOYEE PROFILE</small><div class="name">${escapeHtml(x.nama)}</div><div class="meta"><span>JUMLAH KEHADIRAN</span><b>${days} hari</b></div><div class="meta"><span>TOTAL JAM LEMBUR</span><b>${totalOvertimeHours} jam</b></div><div class="meta"><span>NOMOR SLIP</span><b>${slipNo}</b></div></div><div class="section">01 / INCOME ANALYTICS</div><div class="metrics"><div class="metric"><small>UPAH HARIAN</small><b>${rupiah(x.daily)}</b></div><div class="metric"><small>BORONGAN</small><b>${rupiah(x.piece)}</b></div><div class="metric"><small>LEMBURAN</small><b>${rupiah(x.overtime)}</b></div><div class="metric deduct"><small>POTONGAN TELAT</small><b>${rupiah(x.deduction)}</b></div></div><div class="gross"><span>Total pendapatan kotor</span><b>${rupiah(gross)}</b></div><div class="section">02 / DEDUCTION ANALYTICS</div><div class="row"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="row"><span>Potongan kasbon</span><b>-${rupiah(totalKasbon)}</b></div><div class="netbox"><small>NET PAY / GAJI BERSIH</small><strong>${rupiah(net)}</strong><span>JUMLAH BERSIH YANG DITERIMA PEGAWAI</span></div><div class="details"><h3>RINCIAN PENGHASILAN HARIAN</h3><table><tbody>${details.map(a=>{const amount=Number(a.total??(Number(a.dailyAmount||0)+Number(a.pieceworkTotal||0)+Number(a.overtimeTotal||0)-Number(a.lateDeduction||0)));return `<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${rupiah(amount)}</td></tr>`;}).join("")||'<tr><td colspan="3">Belum ada catatan penghasilan.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KASBON PERIODE INI</h3><table><tbody>${kasbonDetails.length?kasbonDetails.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td>${rupiah(k.nominal)}</td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KEHADIRAN</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${Number(a.overtimeHours||0)} jam lembur</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table></div><div class="foot"><span>PENDEKAR JAYA · PAYROLL SYSTEM</span><span class="qr">▦</span></div></div><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button><button class="secondary" onclick="window.close()">Tutup</button></div>
+<script>
+(function(){
+ const dateEl=document.getElementById('dashboardDate');
+ const clockEl=document.getElementById('dashboardClock');
+ if(!dateEl||!clockEl)return;
+ const dateFmt=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const updateDashboardClock=()=>{const now=new Date();dateEl.textContent=dateFmt.format(now);clockEl.textContent=[now.getHours(),now.getMinutes(),now.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');};
+ updateDashboardClock();setInterval(updateDashboardClock,1000);
+})();
+</script>
+</body></html>`;
  const w=window.open("","_blank");if(!w){alert("Izinkan pop-up browser untuk mencetak struk.");return;}w.document.write(html);w.document.close();
 }
 function populateKasbonEmployees(){
@@ -1352,17 +1377,6 @@ async function loadKasbon(){
   });
  }catch(e){$("kasbonRows").innerHTML=`<tr><td colspan="5">Gagal memuat kasbon: ${escapeHtml(e.message)}</td></tr>`;}
 }
-
-function updateDashboardClock(){
- const now=new Date();
- const dateText=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
- const timeText=new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23",timeZone:"Asia/Jakarta"}).format(now);
- const dateEl=$("dashboardDate"),timeEl=$("dashboardTime");
- if(dateEl) dateEl.textContent=dateText;
- if(timeEl) timeEl.textContent=timeText+" WIB";
-}
-updateDashboardClock();
-setInterval(updateDashboardClock,1000);
 
 function switchTab(tab){
  activeTab=tab;
