@@ -1330,16 +1330,7 @@ function printReceipt(x,month,period,docs,kasbonDocs){
   }
 }
 </style></head><body><div class="paper"><div class="brand"><div class="logo">✦</div><div><b>TUSUK SATE<br>PENDEKAR JAYA</b><div class="sub">SMART PAYROLL SYSTEM</div></div><div class="verified">✓ VERIFIED</div></div><div class="eyebrow">PAYROLL STATEMENT</div><h1 class="title">SLIP GAJI</h1><div class="period">${periodLabel(month,period)}</div><div class="profile"><small>EMPLOYEE PROFILE</small><div class="name">${escapeHtml(x.nama)}</div><div class="meta"><span>JUMLAH KEHADIRAN</span><b>${days} hari</b></div><div class="meta"><span>TOTAL JAM LEMBUR</span><b>${totalOvertimeHours} jam</b></div><div class="meta"><span>NOMOR SLIP</span><b>${slipNo}</b></div></div><div class="section">01 / INCOME ANALYTICS</div><div class="metrics"><div class="metric"><small>UPAH HARIAN</small><b>${rupiah(x.daily)}</b></div><div class="metric"><small>BORONGAN</small><b>${rupiah(x.piece)}</b></div><div class="metric"><small>LEMBURAN</small><b>${rupiah(x.overtime)}</b></div><div class="metric deduct"><small>POTONGAN TELAT</small><b>${rupiah(x.deduction)}</b></div></div><div class="gross"><span>Total pendapatan kotor</span><b>${rupiah(gross)}</b></div><div class="section">02 / DEDUCTION ANALYTICS</div><div class="row"><span>Potongan keterlambatan</span><b>-${rupiah(x.deduction)}</b></div><div class="row"><span>Potongan kasbon</span><b>-${rupiah(totalKasbon)}</b></div><div class="netbox"><small>NET PAY / GAJI BERSIH</small><strong>${rupiah(net)}</strong><span>JUMLAH BERSIH YANG DITERIMA PEGAWAI</span></div><div class="details"><h3>RINCIAN PENGHASILAN HARIAN</h3><table><tbody>${details.map(a=>{const amount=Number(a.total??(Number(a.dailyAmount||0)+Number(a.pieceworkTotal||0)+Number(a.overtimeTotal||0)-Number(a.lateDeduction||0)));return `<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${rupiah(amount)}</td></tr>`;}).join("")||'<tr><td colspan="3">Belum ada catatan penghasilan.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KASBON PERIODE INI</h3><table><tbody>${kasbonDetails.length?kasbonDetails.map(k=>`<tr><td>${escapeHtml(k.tanggal||"-")}</td><td>${escapeHtml(k.keterangan||"Kasbon")}</td><td>${rupiah(k.nominal)}</td></tr>`).join(""):'<tr><td colspan="3">Tidak ada kasbon pada periode ini.</td></tr>'}</tbody></table><h3 style="margin-top:20px">RINCIAN KEHADIRAN</h3><table><tbody>${details.map(a=>`<tr><td>${escapeHtml(a.tanggal)}</td><td>${escapeHtml(a.status||"-")}</td><td>${escapeHtml(a.jamMasuk||"-")}</td><td>${Number(a.overtimeHours||0)} jam lembur</td><td>${rupiah(a.lateDeduction||0)}</td></tr>`).join("")}</tbody></table></div><div class="foot"><span>PENDEKAR JAYA · PAYROLL SYSTEM</span><span class="qr">▦</span></div></div><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button><button class="secondary" onclick="window.close()">Tutup</button></div>
-<script>
-(function(){
- const dateEl=document.getElementById('dashboardDate');
- const clockEl=document.getElementById('dashboardClock');
- if(!dateEl||!clockEl)return;
- const dateFmt=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const updateDashboardClock=()=>{const now=new Date();dateEl.textContent=dateFmt.format(now);clockEl.textContent=[now.getHours(),now.getMinutes(),now.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');};
- updateDashboardClock();setInterval(updateDashboardClock,1000);
-})();
-</script>
+
 </body></html>`;
  const w=window.open("","_blank");if(!w){alert("Izinkan pop-up browser untuk mencetak struk.");return;}w.document.write(html);w.document.close();
 }
@@ -1673,6 +1664,18 @@ $("reportPeriod").onchange=updateDashboard;
 $("saveKasbonBtn").onclick=saveKasbon;
 $("resetKasbonBtn").onclick=clearKasbonForm;
 $("refreshKasbonBtn").onclick=loadKasbon;
+
+// Live date and clock on the main dashboard (kept outside the receipt template).
+function updateDashboardClock(){
+ const dateEl=document.getElementById("dashboardDate");
+ const clockEl=document.getElementById("dashboardClock");
+ if(!dateEl||!clockEl)return;
+ const now=new Date();
+ dateEl.textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
+ clockEl.textContent=[now.getHours(),now.getMinutes(),now.getSeconds()].map(v=>String(v).padStart(2,"0")).join(":");
+}
+updateDashboardClock();
+setInterval(updateDashboardClock,1000);
 
 </script>
 </body>
