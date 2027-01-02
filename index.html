@@ -695,7 +695,7 @@ a{color:#e8c96e}
 <div class="actions no-print"><button class="secondary" data-tab="dashboardView">← Dashboard</button></div>
 <div class="card no-print">
 <h2>Input Absensi Harian</h2>
-<div class="notice">Semua pegawai aktif ditampilkan sekaligus. Isi status kehadiran, jam masuk/pulang, borongan, dan lemburan, lalu tekan Simpan Semua. Jam masuk setelah pukul 07.30 dihitung terlambat. Potongan per kejadian: perempuan Rp6.000 dan laki-laki Rp7.000.</div>
+<div class="notice">Semua pegawai aktif ditampilkan sekaligus. Isi status kehadiran, jam masuk/pulang, borongan, dan lemburan, lalu tekan Simpan Semua. Jam masuk setelah pukul 07.30 dihitung terlambat. Upah harian dibagi 8 untuk mendapatkan tarif per jam; keterlambatan 1–60 menit dihitung 1 jam, 61–120 menit dihitung 2 jam, dan seterusnya.</div>
 <div class="grid">
 <div class="field"><label>Tanggal kerja</label><input type="date" id="workDate"></div>
 <div class="field"><label>Periode struk otomatis</label><input id="periodDisplay" type="text" readonly></div>
@@ -703,7 +703,7 @@ a{color:#e8c96e}
 <div class="field"><label>Batas jam masuk</label><input id="startTime" type="time" value="07:30" disabled></div>
 </div>
 <div class="actions"><button id="loadDateBtn" class="secondary">Muat Data Tanggal Ini</button><button id="saveAllBtn" class="green">Simpan Semua Pegawai</button></div>
-<p class="muted">Batas masuk pukul 07.30. Potongan keterlambatan dikenakan satu kali untuk setiap hari terlambat: perempuan Rp6.000, laki-laki Rp7.000.</p>
+<p class="muted">Batas masuk pukul 07.30. Potongan dihitung dari upah harian ÷ 8. Keterlambatan 1–60 menit = 1 jam potongan; 61–120 menit = 2 jam; dan seterusnya.</p>
 </div>
 
 <div class="card">
@@ -867,10 +867,15 @@ function lateMinutesFromTime(t){
  const [h,m]=t.split(":").map(Number);
  return Math.max(0,(h*60+m)-(7*60+30));
 }
+function lateHoursFromMinutes(minutes){
+ // Setiap keterlambatan sampai 60 menit dihitung 1 jam;
+ // tambahan menit setelahnya dibulatkan ke jam berikutnya.
+ return minutes>0 ? Math.ceil(minutes/60) : 0;
+}
 function lateDeductionFor(employee, jamMasuk){
- return lateMinutesFromTime(jamMasuk)>0
-   ? (employee.gender==="Perempuan" ? 6000 : 7000)
-   : 0;
+ const lateMinutes=lateMinutesFromTime(jamMasuk);
+ const hourlyRate=Math.max(0,Number(employee?.dailyRate||0))/8;
+ return lateHoursFromMinutes(lateMinutes)*hourlyRate;
 }
 function getRowData(id){
  const tr=document.querySelector(`[data-employee="${CSS.escape(id)}"]`);
@@ -1058,7 +1063,7 @@ function updateEditAttendanceEstimate(){
  const a=editingAttendance.data,e=editingAttendanceEmployee||{};
  const status=$("editAttStatus").value, masuk=$("editAttIn").value;
  const late=lateMinutesFromTime(masuk);
- const deduction=late>0?(e.gender==="Perempuan"?6000:7000):0;
+ const deduction=lateDeductionFor(e,masuk);
  const daily=(status==="Hadir"||status==="Terlambat")?Number(e.dailyRate??a.dailyAmount??0):0;
  const qty=Math.max(0,Number($("editAttQty").value)||0);
  const rate=Math.max(0,Number(e.pieceworkRate??a.pieceworkRate??0));
@@ -1076,7 +1081,7 @@ $("saveOneAttendanceBtn").onclick=async()=>{
   const a=editingAttendance.data,e=editingAttendanceEmployee||{};
   const status=$("editAttStatus").value,jamMasuk=$("editAttIn").value;
   const lateMinutes=lateMinutesFromTime(jamMasuk);
-  const lateDeduction=lateMinutes>0?(e.gender==="Perempuan"?6000:7000):0;
+  const lateDeduction=lateDeductionFor(e,jamMasuk);
   const dailyAmount=(status==="Hadir"||status==="Terlambat")?Number(e.dailyRate??a.dailyAmount??0):0;
   const pieceworkQty=Math.max(0,Number($("editAttQty").value)||0);
   const pieceworkRate=Number(e.pieceworkRate??a.pieceworkRate??0);
